@@ -9,6 +9,16 @@
 
 # Changelog
 
+## 2026-11-27 — 路线 A：核心依赖 0.84.3 → 1.12.0（0.8.8-17）
+
+| 类别 | 内容 |
+|---|---|
+| 升级 | `@earendil-works/pi-ai` / `@earendil-works/pi-coding-agent`：`^0.84.3` → `^1.1.0`（lock 解析到 1.12.0，与上游 v0.14.1 的版本口径对齐） |
+| 适配 ① systemPrompt 只读 | Pi 0.87+ 起 `systemPrompt` 变成只读（TS2540）。删掉两处 `agent.state.systemPrompt = ""` 直接赋值；改为在 `desktop-approval` 扩展里挂 `before_agent_start` 钩子：工具全关且非 plan 时返回 `{ systemPrompt: "" }`。`buildStateSnapshot` 同步按 `_toolPreset === "none" && mode !== "plan"` 返回空串（与上游同一做法） |
+| 适配 ② 构建期 WASM 打包 | `lib/session-export.ts` 原先用相对路径**值引用** `node_modules/@earendil-works/pi-coding-agent/dist/core/export-html/index.js` → Turbopack 把 pi 的 worker/WASM（`quickjs-wasi`）打进 bundle，报 `Can't resolve 'env'` / `wasi_snapshot_preview1`。改为运行时用 `getPackageDir()` + `pathToFileURL` 动态 import（`webpackIgnore` / `turbopackIgnore`），仅保留 type 引用 |
+| 验证 | `tsc --noEmit` 0 错；全量测试 748 例：**740 绿 / 5 红**（5 红是既有的 git-worktree 环境问题：本机 git 2.34 不支持 `git worktree list -z`，与本改动无关）；按 TOS basePath 构建成功；smoke：health 200 / sessions 200 / auth providers 200（9 家） |
+| 版本 | `0.8.8-16` → `0.8.8-17`（未打 tag，待验证） |
+
 ## 2026-11-16 — 打开会话不再停在旧内容（贴底定位重做，0.8.8-16）
 
 | 类别 | 内容 |

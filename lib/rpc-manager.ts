@@ -69,7 +69,7 @@ export class AgentSessionWrapper {
   private _agentMode: AgentMode = DEFAULT_AGENT_MODE;
   private _toolPreset: ToolPreset = DEFAULT_TOOL_PRESET;
   private _toolPresetBeforePlan: ToolPreset | null = null;
-  private _modeRef: AgentModeRef = { current: DEFAULT_AGENT_MODE };
+  private _modeRef: AgentModeRef = { current: DEFAULT_AGENT_MODE, toolPreset: DEFAULT_TOOL_PRESET };
   private _uiBridge: ExtensionUiBridge | null = null;
   private followUpQueue = new FollowUpQueue();
   private pendingAgentEnd: AgentEvent | null = null;
@@ -116,6 +116,7 @@ export class AgentSessionWrapper {
     this._agentMode = mode;
     this._toolPreset = preset;
     this._modeRef.current = mode;
+    this._modeRef.toolPreset = preset;
     if (mode === "plan") {
       this._toolPresetBeforePlan = preset;
     }
@@ -131,12 +132,10 @@ export class AgentSessionWrapper {
     }
     this._agentMode = mode;
     this._modeRef.current = mode;
+    this._modeRef.toolPreset = this._toolPreset;
     const tools = withMemoryTools(effectiveToolsForMode(mode, this._toolPreset), mode);
     this.inner.setActiveToolsByName(tools);
-    if (tools.length === 0) {
-      const state = this.inner.agent?.state as { systemPrompt?: string } | undefined;
-      if (state) state.systemPrompt = "";
-    }
+    // 工具全关时的提示词清空已改由 before_agent_start 钩子处理（systemPrompt 现为只读）。
   }
   setAgentMode(mode: AgentMode): void {
     if (!isAgentMode(mode)) throw new Error(`Invalid agent mode: ${String(mode)}`);
@@ -319,7 +318,11 @@ export class AgentSessionWrapper {
       contextUsage: contextUsage
         ? { percent: contextUsage.percent, contextWindow: contextUsage.contextWindow, tokens: contextUsage.tokens }
         : null,
-      systemPrompt: this.inner.agent.state?.systemPrompt ?? "",
+      // 工具全关（且非 plan）时界面上展示为空；实际发送的空提示词由 before_agent_start 钩子给出
+      systemPrompt:
+        this._toolPreset === "none" && this._agentMode !== "plan"
+          ? ""
+          : this.inner.agent.state?.systemPrompt ?? "",
       thinkingLevel: this.inner.agent.state?.thinkingLevel ?? "off",
       agentMode: this._agentMode,
       toolPreset: this._toolPreset,
@@ -559,6 +562,7 @@ export class AgentSessionWrapper {
       case "set_tools": {
         const toolNames = (command.toolNames as string[]) ?? [];
         this._toolPreset = this.inferPresetFromTools(toolNames);
+        this._modeRef.toolPreset = this._toolPreset;
         if (this._agentMode === "plan") {
           this._toolPresetBeforePlan = this._toolPreset;
           this.inner.setActiveToolsByName(
@@ -811,7 +815,7 @@ export async function startRpcSession(
       agentMode
     );
 
-    const modeRef: AgentModeRef = { current: agentMode };
+    const modeRef: AgentModeRef = { current: agentMode, toolPreset };
     const resourceLoader = new DefaultResourceLoader({
       cwd,
       agentDir,
@@ -845,12 +849,8 @@ export async function startRpcSession(
       inner.setActiveToolsByName(effectiveTools);
     }
 
-    // When all tools are disabled, clear the system prompt entirely.
-    // pi's buildSystemPrompt always produces a non-empty prompt even with no tools;
-    // the only way to truly clear it is to call agent.setSystemPrompt directly.
-    if (effectiveTools.length === 0) {
-      inner.agent.state.systemPrompt = "";
-    }
+    // 工具全关时要“真正清空提示词”：Pi 0.87+ 的 systemPrompt 已只读，改由
+    // desktop-approval 扩展的 before_agent_start 钩子返回空串（见 desktop-approval-extension.ts）。
 
     // AgentSession is structurally compatible with AgentSessionLike; cast keeps
     // our thin facade free of full ExtensionUIContext coupling.

@@ -1,6 +1,16 @@
 # Task state
 
-快照日期：2026-11-16 ｜ 当前版本：`package.json 0.8.8-16`（桌面端） / `tos 0.8.8.9-41`（TOS 包）｜ 分支：`custom/main`
+快照日期：2026-11-27 ｜ 当前版本：`package.json 0.8.8-17`（桌面端） / `tos 0.8.8.9-42`（TOS 包）｜ 分支：`custom/main`
+
+## 🆕 2026-11-27：路线 A — 核心依赖 0.84.3 → 1.12.0（0.8.8-17）
+
+| 项 | 内容 |
+|---|---|
+| 升级 | `@earendil-works/pi-ai` / `pi-coding-agent` `^0.84.3` → `^1.1.0`（实测装入 1.12.0） |
+| 适配 ① | `systemPrompt` 只读（Pi 0.87+）：不再直接赋值；`desktop-approval-extension.ts` 加 `before_agent_start` 钩子（工具全关且非 plan → 空串）；`buildStateSnapshot` 同步返回空串 |
+| 适配 ② | `lib/session-export.ts` 的深路径值引用改成运行时 `getPackageDir()` + `pathToFileURL` 动态 import，否则 Turbopack 会把 `quickjs-wasi` 打进 bundle 报错 |
+| 验证 | tsc 0 错；全量 748：740 绿 / 5 红（既有 git 2.34 worktree `-z` 环境问题）；TOS basePath 构建成功；smoke health/sessions/auth 均 200 |
+| 未做 | 未打 tag / 未发版（待用户验证） |
 
 ## 🆕 2026-11-16：打开会话停在旧内容（贴底定位重做，0.8.8-16）
 
