@@ -9,13 +9,43 @@ const FALLBACK_ICON_PNG = Buffer.from(
   "base64"
 );
 
-function buildTrayMenu(mainWindow: BrowserWindow, locale: MainLocale): Menu {
+export interface TrayOptions {
+  onOpenSettings?: (tab?: "general" | "agent" | "about") => void;
+  onCheckForUpdates?: () => void;
+}
+
+function buildTrayMenu(
+  mainWindow: BrowserWindow,
+  options: TrayOptions | undefined,
+  locale: MainLocale,
+): Menu {
+  const showAndFocus = () => {
+    if (!mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  };
+
   return Menu.buildFromTemplate([
     {
       label: mainT("tray.showWindow", locale),
       click: () => {
-        mainWindow.show();
-        mainWindow.focus();
+        showAndFocus();
+      },
+    },
+    {
+      label: mainT("tray.settings", locale),
+      click: () => {
+        showAndFocus();
+        options?.onOpenSettings?.("general");
+      },
+    },
+    {
+      label: mainT("tray.checkForUpdates", locale),
+      click: () => {
+        showAndFocus();
+        options?.onCheckForUpdates?.();
       },
     },
     { type: "separator" },
@@ -30,11 +60,20 @@ function buildTrayMenu(mainWindow: BrowserWindow, locale: MainLocale): Menu {
 }
 
 /** 语言切换时重建托盘菜单（复用同一 Tray 实例） */
-export function updateTrayMenu(tray: Tray, mainWindow: BrowserWindow, locale: MainLocale): void {
-  tray.setContextMenu(buildTrayMenu(mainWindow, locale));
+export function updateTrayMenu(
+  tray: Tray,
+  mainWindow: BrowserWindow,
+  options: TrayOptions | undefined,
+  locale: MainLocale,
+): void {
+  tray.setContextMenu(buildTrayMenu(mainWindow, options, locale));
 }
 
-export function createTray(mainWindow: BrowserWindow, locale: MainLocale = "en"): Tray {
+export function createTray(
+  mainWindow: BrowserWindow,
+  options?: TrayOptions,
+  locale: MainLocale = "en",
+): Tray {
   const iconPath = getAppIconPath(app.getAppPath());
 
   let icon: Electron.NativeImage;
@@ -51,11 +90,19 @@ export function createTray(mainWindow: BrowserWindow, locale: MainLocale = "en")
   const tray = new Tray(icon);
   tray.setToolTip("Pi Agent Desktop");
 
-  tray.setContextMenu(buildTrayMenu(mainWindow, locale));
+  const showAndFocus = () => {
+    if (!mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  };
+
+  tray.setContextMenu(buildTrayMenu(mainWindow, options, locale));
   tray.on("double-click", () => {
-    mainWindow.show();
-    mainWindow.focus();
+    showAndFocus();
   });
 
   return tray;
 }
+

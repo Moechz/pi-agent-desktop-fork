@@ -1,4 +1,9 @@
-import type { SessionManager, SettingsManager, AgentSessionEvent } from "@earendil-works/pi-coding-agent";
+import type {
+  SessionManager,
+  SettingsManager,
+  AgentSessionEvent,
+  SessionStats,
+} from "@earendil-works/pi-coding-agent";
 
 export interface ContextUsage {
   percent: number | null;
@@ -14,6 +19,7 @@ export interface ModelLike {
 export interface ToolInfo {
   name: string;
   description: string;
+  exposure?: string;
 }
 
 export interface NavigateTreeResult {
@@ -39,6 +45,9 @@ export interface AgentSessionLike {
   subscribe(listener: (event: AgentSessionEvent) => void): () => void;
   prompt(text: string, options?: { images?: Array<{ type: "image"; data: string; mimeType: string }> }): Promise<void>;
   abort(): Promise<void>;
+  dispose?(): void;
+  reload?(): Promise<void>;
+  extensionRunner?: { emit(event: { type: "session_shutdown"; reason: "quit" }): Promise<unknown> };
   setModel(model: ModelLike): Promise<void>;
   navigateTree(targetId: string, options?: { summarize?: boolean }): Promise<NavigateTreeResult>;
   setThinkingLevel(level: string): void;
@@ -52,6 +61,7 @@ export interface AgentSessionLike {
   setActiveToolsByName(names: string[]): void;
   abortCompaction(): void;
   getContextUsage(): ContextUsage | undefined;
+  getSessionStats?(): SessionStats;
   /** Pi extension bindings (desktop UI bridge). Optional on stubs. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   bindExtensions?(bindings: { uiContext?: any; mode?: string }): Promise<void>;

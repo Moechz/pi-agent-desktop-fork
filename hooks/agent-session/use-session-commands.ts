@@ -4,7 +4,7 @@ import { withBasePath } from "../../lib/base-path.ts";
 import { useI18n } from "@/components/I18nProvider";
 
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
-import type { AgentMessage, SessionInfo, CustomMessage, Skill, UserMessage } from "@/lib/types";
+import type { AgentMessage, SessionInfo, CustomMessage, Skill, UserMessage, StatuslineResponse } from "@/lib/types";
 import { sendAgentCommand } from "@/lib/agent-client";
 import { PRESET_NONE, PRESET_DEFAULT, PRESET_FULL } from "@/lib/tool-presets";
 import type { FollowUpQueueSnapshot } from "@/lib/follow-up-queue";
@@ -16,6 +16,8 @@ import { ensureTrustThenFetch } from "@/lib/trust-fetch";
 import type { NeedsTrustPayload } from "@/lib/trust-types";
 import type { AttachedImage } from "@/components/chat-input/types";
 import { resolveSessionCommandTarget } from "./session-command-target";
+import { fetchStatusline, formatStatusline } from "./statusline";
+import type { ClientHandledSlashCommandId } from "@/lib/slash-commands";
 import {
   finishPromptDispatch,
   tryStartPromptDispatch,
@@ -48,6 +50,8 @@ export type UseSessionCommandsOptions = {
   setActiveLeafId: (v: string | null) => void;
   setCanExecutePlan: (v: boolean) => void;
   promptTrust: (payload: NeedsTrustPayload) => Promise<string | null>;
+  /** Receives the workspace status line snapshot (git + workspace state). */
+  onStatusline?: (status: StatuslineResponse) => void;
   loadSession: (sid: string, showLoading?: boolean, includeState?: boolean) => Promise<unknown>;
   loadContext: (sid: string, leafId: string) => Promise<unknown>;
   connectEvents: (sid: string) => void;
@@ -86,6 +90,7 @@ export function useSessionCommands(opts: UseSessionCommandsOptions) {
     setActiveLeafId,
     setCanExecutePlan,
     promptTrust,
+    onStatusline,
     loadSession,
     loadContext,
     connectEvents,
@@ -127,13 +132,14 @@ export function useSessionCommands(opts: UseSessionCommandsOptions) {
       if (!images?.length && msgTrimmed.startsWith("/")) {
         const parts = msgTrimmed.slice(1).split(/\s+/);
         const cmd = parts[0].toLowerCase();
-        let handled = false;
-        switch (cmd) {
-          case "compact":
+        // The dispatcher is typed against CLIENT_HANDLED_SLASH_COMMAND_IDS, so a
+        // command that appears in the menu but has no handler fails to compile
+        // instead of silently reaching the model as a plain message.
+        const handlers: Record<ClientHandledSlashCommandId, () => void> = {
+          compact: () => {
             handleCompact();
-            handled = true;
-            break;
-          case "tools":
+          },
+          tools: () => {
             setMessages((prev) => [
               ...prev,
               {
@@ -144,9 +150,8 @@ export function useSessionCommands(opts: UseSessionCommandsOptions) {
                 timestamp: Date.now(),
               } as CustomMessage,
             ]);
-            handled = true;
-            break;
-          case "skills": {
+          },
+          skills: () => {
             const cwd = newSessionCwd ?? session?.cwd ?? "";
             fetch(withBasePath(`/api/skills?cwd=${encodeURIComponent(cwd)}`))
               .then((res) => res.json())
@@ -183,11 +188,56 @@ export function useSessionCommands(opts: UseSessionCommandsOptions) {
                 ]);
               })
               .catch((e) => console.error("Failed to fetch skills:", e));
-            handled = true;
-            break;
-          }
+          },
+          statusline: () => {
+            const cwd = newSessionCwd ?? session?.cwd ?? "";
+            if (!cwd) {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  role: "custom",
+                  customType: "statusline_error",
+                  content: "—",
+                  display: true,
+                  timestamp: Date.now(),
+                } as CustomMessage,
+              ]);
+              return;
+            }
+            fetchStatusline(cwd)
+              .then((d) => {
+                onStatusline?.(d);
+                setMessages((prev) => [
+                  ...prev,
+                  {
+                    role: "custom",
+                    customType: "statusline_info",
+                    content: formatStatusline(d),
+                    display: true,
+                    timestamp: Date.now(),
+                  } as CustomMessage,
+                ]);
+              })
+              .catch((e) => {
+                setMessages((prev) => [
+                  ...prev,
+                  {
+                    role: "custom",
+                    customType: "statusline_error",
+                    content: String(e),
+                    display: true,
+                    timestamp: Date.now(),
+                  } as CustomMessage,
+                ]);
+              });
+          },
+        };
+
+        const handler = handlers[cmd as ClientHandledSlashCommandId];
+        if (handler) {
+          handler();
+          return;
         }
-        if (handled) return;
       }
 
       const commandTarget = resolveSessionCommandTarget({

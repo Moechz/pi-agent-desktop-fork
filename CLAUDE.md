@@ -42,18 +42,9 @@ npm run dist:mac
 
 `AGENTS.md` 明确提醒：开发时不要直接运行 `next build`，会污染 `.next/` 并影响 `npm run dev`。如确需验证生产构建，使用项目脚本 `npm run build` 或完整打包脚本。Issue / PR 流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。新分支前缀：`dev/`、`future/`，不要用 `feat/`。
 
-## CodeGraph MCP 代码查询
+## 项目索引
 
-当工作区已索引（存在 `.codegraph/` 目录）时，推荐优先使用 CodeGraph MCP 工具来查询和探索代码，以减少 Token 消耗和往返次数：
-
-- **`codegraph_explore`**：首选探索工具。输入自然语言问题或一组符号/文件名（例如：`rpc-manager session fork`），它会合并返回相关符号的源码和调用路径。
-- **`codegraph_node`**：
-  - **文件读取**：当只需读取某个文件时，可传入 `file`（不传 `symbol`），它比普通文件读取工具更快，并会额外附带哪些文件依赖了该文件（Blast Radius 爆破半径分析）。
-  - **符号查询**：传入 `symbol` 和 `includeCode: true` 可单独查询某个具体符号的定义、签名及调用者/被调用者轨迹。
-- **`codegraph_search`**：快速的符号名称搜索（只返回位置/文件名，不返回源码），适用于快速定位符号位置。
-
-> [!NOTE]
-> 索引状态是由用户决定的。如果项目没有 `.codegraph/` 文件夹，可以通过在项目根目录运行 `codegraph init` 初始化索引。
+按 [AGENTS.md](AGENTS.md#项目索引) 使用 AOCI。
 
 ## 核心能力与当前状态 (Wave 1 & Wave 2 已完成)
 
@@ -63,6 +54,7 @@ npm run dist:mac
 - **MCP 服务器管理**：读写全局 (`~/.pi/agent/mcp.json`) 和项目级 (`<cwd>/.pi/mcp.json`) MCP 配置，支持连接测试、开关与工具计数管理。
 - **扩展与 Skill 管理**：统一配置面板管理已加载 Extension、Skill 启用状态与诊断信息。
 - **扩展模型进选择器（v0.8.7）**：`createPiRuntime` 经 `createAgentSessionServices` 加载本机 Pi 扩展注册的 provider，`/api/models` 与 `/api/auth/*` 与终端对齐。
+- **用量与上游额度面板（v0.8.9）**：状态栏汇总会话 Token / 上下文用量，面板读取 OpenAI Codex、DeepSeek、OpenRouter、Anthropic 的可用额度与重置时间。
 - **会话 Branching & Cloning**：支持从会话节点分叉新分支 (`/api/sessions/[id]/branch`)，或通过 `/api/sessions/[id]/clone` Clone 到普通目录或 Git Worktree（可指定新分支）。
 - **会话导出 (HTML/MD)**：支持将会话流式或静态导出为独立的 HTML（含语法高亮）或 Markdown 文件 (`/api/sessions/[id]/export`)。
 - **AgentMode `.jsonl` 持久化**：在模式切换时向 Session `.jsonl` 追加 `desktop_agent_mode` Custom Entry，Session 重载时自动恢复历史模式。
@@ -84,11 +76,11 @@ npm run dist:mac
 
 | 目录 | 用途 |
 |---|---|
-| `app/api/` | **38** 条 API 路由（含 **memory** 5 条；另有 agent / sessions / files / models / skills / auth / health / mcp / extensions / trust / desktop-settings 等） |
+| `app/api/` | **39** 条 API 路由（含 **memory** 5 条；另有 agent / sessions / files / models / skills / auth / health / mcp / extensions / trust / desktop-settings 等） |
 | `lib/` | 服务端库：`rpc-manager` / `session-reader` / **`ltm/`** / **`i18n/`** / `approval-policy` / `extension-ui-bridge` / `mcp-config` / `session-export` / `session-branch-clone` 等 |
-| `components/` | 27 个顶层组件（含 `I18nProvider` / `AgentThinkingOrb` / `LiquidOrbCanvas` / `McpConfigModal` / `ExtensionUiDialog` / `AgentModeSelector` 等） |
-| `hooks/` | 6 个顶层 hook + `agent-session/` 子目录下 15 个拆分模块 |
-| `electron/` | 主进程 `main.ts` + `preload.ts` / `tray.ts` + 14 个辅助模块 |
+| `components/` | 30 个顶层组件（含 `I18nProvider` / `AgentThinkingOrb` / `LiquidOrbCanvas` / `McpConfigModal` / `ExtensionUiDialog` / `AgentModeSelector` 等） |
+| `hooks/` | 8 个顶层 hook + `agent-session/` 子目录下 15 个拆分模块 |
+| `electron/` | 主进程 `main.ts` + `preload.ts` / `tray.ts` + 13 个辅助模块 |
 | `bin/pi-web.js` | CLI 入口（`npm i -g` / `npx`） |
 
 ### 最常踩坑的设计决策
@@ -101,9 +93,7 @@ npm run dist:mac
 - **Fork 后必须立即销毁旧 wrapper**：Fork 在文件层通过 `SessionManager.createBranchedSession()`（或首条消息前的 `SessionManager.create()`）创建新 `.jsonl`，再用 `startRpcSession()` 构造全新 AgentSession 实例；旧 wrapper 不再会被请求到，立即 `destroy()` 可及时释放资源（而非等 10 分钟 idle 超时）。详见 [docs/ARCHITECTURE.md §14.2](docs/ARCHITECTURE.md#142-fork-的执行顺序预注册--销毁旧-wrapper)。
 
 > 更完整的设计决策与陷阱清单（ToolCall 归一化、SSE 重连、electron-builder extraResources、Windows 兼容层等）见 [docs/ARCHITECTURE.md §14](docs/ARCHITECTURE.md#14-关键设计决策与陷阱)。
-<!-- rules-aio:start -->
 @.claude/rules/nextjs.md
 @.claude/rules/react.md
 @.claude/rules/typescript.md
 @.claude/rules/nodejs.md
-<!-- rules-aio:end -->

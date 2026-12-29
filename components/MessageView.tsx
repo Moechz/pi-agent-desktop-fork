@@ -15,11 +15,11 @@ import type {
   ToolResultMessage,
   AssistantContentBlock,
   TextContent,
-  ImageContent,
   ToolCallContent,
   ThinkingContent,
   CustomMessage,
 } from "@/lib/types";
+import { getAssistantContent, getImageContent, getTextContent } from "./message-content";
 
 interface Props {
   message: AgentMessage;
@@ -163,13 +163,7 @@ const CustomMessageView = React.memo(function CustomMessageView({
   showTimestamp?: boolean;
 }) {
   const time = showTimestamp ? formatTime(message.timestamp) : null;
-  const content =
-    typeof message.content === "string"
-      ? message.content
-      : message.content
-          .filter((b): b is TextContent => b.type === "text")
-          .map((b) => b.text)
-          .join("\n");
+  const content = getTextContent(message.content);
 
   return (
     <div className="mb-[18px] flex flex-col items-center">
@@ -220,18 +214,8 @@ const UserMessageView = React.memo(function UserMessageView({
     return () => clearTimeout(t);
   }, [copied]);
 
-  const content =
-    typeof message.content === "string"
-      ? message.content
-      : message.content
-          .filter((b): b is TextContent => b.type === "text")
-          .map((b) => b.text)
-          .join("\n");
-
-  const imageBlocks: ImageContent[] =
-    typeof message.content === "string"
-      ? []
-      : message.content.filter((b): b is ImageContent => b.type === "image");
+  const content = getTextContent(message.content);
+  const imageBlocks = getImageContent(message.content);
 
   const time = formatTime(message.timestamp);
   const canFork = !!entryId && !!onFork;
@@ -282,8 +266,7 @@ const UserMessageView = React.memo(function UserMessageView({
       </div>
 
       {/* Bottom row: action buttons + timestamp — visible on hover OR focus-within (keyboard) */}
-      {(time || canFork || canNavigate || true) && (
-        <div className="flex items-center justify-end gap-1.5 mt-[3px]">
+      <div className="flex items-center justify-end gap-1.5 mt-[3px]">
           <div
             className={`flex gap-[3px] transition-opacity duration-120 opacity-0 pointer-events-none group-hover/msg:opacity-100 group-hover/msg:pointer-events-auto group-focus-within/msg:opacity-100 group-focus-within/msg:pointer-events-auto ${
               hovered ? "opacity-100 pointer-events-auto" : ""
@@ -373,8 +356,7 @@ const UserMessageView = React.memo(function UserMessageView({
             </div>
           )}
           {time && <span className="text-[11px] text-text-dim">{time}</span>}
-        </div>
-      )}
+      </div>
     </div>
   );
 });
@@ -400,7 +382,7 @@ const AssistantMessageView = React.memo(function AssistantMessageView({
 }) {
   const { t } = useI18n();
   const time = showTimestamp ? formatTime(message.timestamp) : null;
-  const blocks = useMemo(() => message.content ?? [], [message.content]);
+  const blocks = useMemo(() => getAssistantContent(message.content), [message.content]);
 
   // P1（块级）：完成态只保留最后一个 text 块（thinking/toolCall 隐藏）；
   // 流式消息（尾部独立调用点传 isStreaming）不受影响，全过程实时可见
@@ -445,10 +427,7 @@ const AssistantMessageView = React.memo(function AssistantMessageView({
     return map;
   }, [toolResults, message.timestamp]);
 
-  const textContent = blocks
-    .filter((b): b is TextContent => b.type === "text")
-    .map((b) => b.text)
-    .join("\n");
+  const textContent = getTextContent(blocks);
 
   const copyContent = () => {
     copyText(textContent).then(() => {
@@ -748,12 +727,7 @@ function ToolCallBlock({
   const [expanded, setExpanded] = useState(false);
   const inputStr = JSON.stringify(block.input, null, 2);
 
-  const resultText = result
-    ? result.content
-        .filter((b): b is { type: "text"; text: string } => b.type === "text")
-        .map((b) => b.text)
-        .join("\n")
-    : null;
+  const resultText = result ? getTextContent(result.content) : null;
   const resultIsEmpty = resultText === null ? false : resultText.trim() === "(no output)" || resultText.trim() === "";
   const isError = result?.isError ?? false;
 

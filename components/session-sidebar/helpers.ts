@@ -1,51 +1,43 @@
 import { withBasePath } from "../../lib/base-path.ts";
 import { isDirectoryPickerAvailable, requestDirectoryPick } from "../../lib/directory-picker.ts";
 import { probeTosAvailabilityDetail } from "../../lib/tos-api.ts";
-import type { SessionInfo } from "@/lib/types";
-import { normalizeLocale, translate, type Locale } from "@/lib/i18n";
+import type { SessionInfo } from "../../lib/types";
+import { normalizeLocale, translate, type Locale } from "../../lib/i18n/index.ts";
 
 export interface SessionTreeNode {
   session: SessionInfo;
   children: SessionTreeNode[];
 }
 
-export function formatRelativeTime(dateStr: string, locale: Locale | string = "en"): string {
-  const loc: Locale = normalizeLocale(typeof locale === "string" ? locale : "en") ?? "en";
+export function formatRelativeTime(dateStr: string, locale: string = "en", compact = false): string {
+  const loc = normalizeLocale(typeof locale === "string" ? locale : "en") ?? "en";
   const date = new Date(dateStr);
   const now = new Date();
   const diff = now.getTime() - date.getTime();
   const mins = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  if (mins < 1) return translate(loc, "sidebar.time.justNow");
-  if (mins < 60) return translate(loc, "sidebar.time.minutesAgo", { count: mins });
-  if (hours < 24) return translate(loc, "sidebar.time.hoursAgo", { count: hours });
-  if (days < 7) return translate(loc, "sidebar.time.daysAgo", { count: days });
-  return date.toLocaleDateString(loc);
-}
-
-/** Return the 5 most recently active cwds across all sessions */
-export function getRecentCwds(sessions: SessionInfo[]): string[] {
-  const latestByCwd = new Map<string, string>(); // cwd -> most recent modified
-  for (const s of sessions) {
-    if (!s.cwd) continue;
-    const prev = latestByCwd.get(s.cwd);
-    if (!prev || s.modified > prev) {
-      latestByCwd.set(s.cwd, s.modified);
+  const rel = (value: number, unit: Intl.RelativeTimeFormatUnit, fullKey: string, compactStyle = true) => {
+    if (compact && compactStyle) {
+      try {
+        return new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-value, unit);
+      } catch {
+        /* fall through */
+      }
     }
-  }
-  return [...latestByCwd.entries()]
-    .sort((a, b) => b[1].localeCompare(a[1]))
-    .slice(0, 5)
-    .map(([cwd]) => cwd);
-}
-
-export function shortenCwd(cwd: string, homeDir?: string): string {
-  const path = (homeDir && cwd.startsWith(homeDir)) ? "~" + cwd.slice(homeDir.length) : cwd;
-  const sep = path.includes("/") ? "/" : "\\";
-  const parts = path.split(sep).filter(Boolean);
-  if (parts.length <= 2) return path;
-  return "…/" + parts.slice(-2).join(sep);
+    return translate(loc, fullKey as never, { count: value });
+  };
+  if (mins < 1) return compact ? rel(0, "minute", "sidebar.time.justNow", false) : translate(loc, "sidebar.time.justNow");
+  if (mins < 60) return compact
+    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-mins, "minute")
+    : translate(loc, "sidebar.time.minutesAgo", { count: mins });
+  if (hours < 24) return compact
+    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-hours, "hour")
+    : translate(loc, "sidebar.time.hoursAgo", { count: hours });
+  if (days < 7) return compact
+    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-days, "day")
+    : translate(loc, "sidebar.time.daysAgo", { count: days });
+  return date.toLocaleDateString(loc, compact ? { month: "numeric", day: "numeric" } : undefined);
 }
 
 type ElectronAPI = {

@@ -3,9 +3,9 @@
 > 本文档是项目的**权威架构参考**，由 CodeGraph 静态分析 + 源码核对生成。
 > 若与 `AGENTS.md` / `CLAUDE.md` 中的简要描述冲突，以本文档为准。
 >
-- **项目**：`@chasen-liao/pi-agent-desktop` v0.8.7
-- **上游 SDK**：`@earendil-works/pi-coding-agent` ^0.84.3 / `@earendil-works/pi-ai` ^0.84.3
-- **更新日期**：2026-09-08
+- **项目**：`@chasen-liao/pi-agent-desktop` v0.14.1
+- **上游 SDK**：`@earendil-works/pi-coding-agent` ^1.1.0 / `@earendil-works/pi-ai` ^1.1.0
+- **更新日期**：2026-11-23
 
 ---
 
@@ -102,7 +102,7 @@ flowchart TD
         S1[rpc-manager.ts<br/>AgentSessionWrapper]
         S2[session-reader.ts<br/>.jsonl 解析]
         S3[normalize.ts<br/>ToolCall 归一化]
-        S4["38 条 API 路由"]
+        S4["39 条 API 路由"]
         S5[session-cascade / session-lock]
     end
 
@@ -143,7 +143,7 @@ flowchart TD
 
 ```text
 pi-agent-desktop/
-├── package.json                  @chasen-liao/pi-agent-desktop v0.8.7
+├── package.json                  @chasen-liao/pi-agent-desktop v0.14.1
 ├── next.config.ts                output:"standalone" + server external packages
 ├── tailwind.config.ts            Tailwind 4 配置
 ├── tsconfig.json                 strict + bundler resolution
@@ -160,7 +160,7 @@ pi-agent-desktop/
 │   ├── layout.tsx                主题初始化 + I18nProvider + 字体 + 防 FOUC 脚本
 │   ├── page.tsx                  挂载 <AppShell/>
 │   ├── globals.css               CSS 变量主题 + View Transitions
-│   └── api/                      38 条 API 路由（见 §12）
+│   └── api/                      39 条 API 路由（见 §12）
 │
 ├── components/                   React 组件（见 §10）
 │   ├── I18nProvider.tsx          界面语言（en / zh-CN / system）
@@ -370,7 +370,7 @@ stateDiagram-v2
 | 全局变量 | 用途 | 定义位置 | 回收策略 |
 | --- | --- | --- | --- |
 | `globalThis.__piSessions` | `Map<sessionId, AgentSessionWrapper>` 活跃会话注册表 | [lib/rpc-manager.ts](../lib/rpc-manager.ts) | wrapper.destroy() 时 delete；process.once("exit") 全清 |
-| `globalThis.__piSessionOnlyTrust` | `Map<sessionId, boolean>` 会话级信任状态 | [lib/rpc-manager.ts](../lib/rpc-manager.ts) | 会话信任完成或测试 reset 时清理 |
+| `globalThis.__piSessionOnlyTrust` | `Map<cwd, boolean>` 会话级信任状态 | [lib/project-trust-desktop.ts](../lib/project-trust-desktop.ts) | 会话信任完成或测试 reset 时清理 |
 | `globalThis.__piSessionPathCacheState` | `sessionId → .jsonl` 路径与 miss 缓存 | [lib/session-reader.ts](../lib/session-reader.ts) | invalidateSessionPathEntry(id) 单条删；TTL 自动过期 |
 | `globalThis.__piStartLocks` | `Map<sessionId, Promise>` 并发启动共享锁 | [lib/rpc-manager.ts](../lib/rpc-manager.ts) | startRpcSession finally 块自动清 |
 | `globalThis.__piWriteLocks` | `Map<filePath, Promise>` per-file 写入锁 | [lib/session-lock.ts](../lib/session-lock.ts) | withFileLock finally 块自动清 |
@@ -378,6 +378,7 @@ stateDiagram-v2
 | `globalThis.__piLtmService` | 长期记忆 `MemoryService` 单例 | [lib/ltm/service.ts](../lib/ltm/service.ts) | 配置 key 变化时重建；测试可显式 reset |
 | `globalThis.__piLoginCallbacks` | OAuth 手动输入回调注册表 | [app/api/auth/login/[provider]/route.ts](../app/api/auth/login/[provider]/route.ts) | 登录完成、取消或流结束时删除 token |
 | `globalThis.__piGitWorktreeLocks` | Worktree 创建/清理的进程内锁 | [lib/git-worktree.ts](../lib/git-worktree.ts) | 操作完成后释放；键值为空时删除 |
+| `globalThis.__piUpstreamUsageCache` | 上游配额查询缓存（120s TTL） | [lib/upstream-usage/service.ts](../lib/upstream-usage/service.ts) | 120s TTL 自动过期；forceRefresh 15s 冷却防抖 |
 
 **Fork 注册顺序陷阱**（详见 §14.2）：fork 在**文件层**通过 `SessionManager.createBranchedSession()`（或首条消息前的 `SessionManager.create()`）完成，**不修改旧 wrapper 内部状态**。但 `send("fork")` 仍需先 `startRpcSession(newSessionId, ...)` 预注册新 wrapper，再 `this.destroy()` 旧 wrapper，以满足"返回时 newSessionId 已在注册表"的契约。
 
@@ -441,7 +442,7 @@ Worktree 创建使用 `git worktree add --no-checkout` 后显式 checkout，并�
 
 > 完整清单基于 CodeGraph 索引。所有组件**手写，零 UI 库依赖**，通过 CSS 变量实现暗色/亮色主题。
 
-### 顶层组件（27 个）
+### 顶层组件（30 个）
 
 | 组件 | 职责 |
 | --- | --- |
@@ -462,7 +463,10 @@ Worktree 创建使用 `git worktree add --no-checkout` 后显式 checkout，并�
 | `FileViewer.tsx` | 文件内容查看：代码高亮、图片、音频、Myers diff |
 | `FileIcons.tsx` | 纯 SVG 单色文件图标（按扩展名匹配） |
 | `TabBar.tsx` | 顶部标签栏：Chat 标签 + 多文件标签 |
-| `StatsBar.tsx` | token / cost / 上下文用量统计 |
+| `StatsBar.tsx` | token / cost / 上下文用量与额度摘要；点击打开用量面板 |
+| `UsagePopover.tsx` | 会话用量、上下文容量、上游额度窗口与重置倒计时 |
+| `CodemodeConfig.tsx` | Codemode 模式开关与配置（Pi 0.99.1 原生 codemode 控制） |
+| `GlobalRuntimeErrorReporter.tsx` | 全局 `unhandledrejection` / `error` 收口与节流提示（#20/#33 白屏加固） |
 | `AgentModeSelector.tsx` | Plan / Ask / Full 三档安全模式切换控件 |
 | `ExecutePlanBar.tsx` | Plan 模式生成计划后的“一键执行计划”操作条 |
 | `ExtensionUiDialog.tsx` | Extension UI Bridge 交互弹窗 (confirm/select/input/editor) |
@@ -497,7 +501,7 @@ components/models-config/     模型配置弹窗的子组件
 
 ## 11. Hooks 清单
 
-### 顶层 Hooks（7 个）
+### 顶层 Hooks（8 个）
 
 | Hook | 职责 |
 | --- | --- |
@@ -508,6 +512,7 @@ components/models-config/     模型配置弹窗的子组件
 | `useFileTabs.ts` | 文件标签页状态管理 |
 | `usePanelLayout.ts` | 侧边栏 / 右侧面板宽度持久化 |
 | `useDismissOnOutsideClick.ts` | 点外关闭与 Escape 关闭（onClose 走 ref，避免父组件重渲染拆监听） |
+| `useUpstreamUsage.ts` | 上游额度查询（Codex / DeepSeek / OpenRouter / Anthropic）+ 120s TTL 缓存与 15s 冷却 |
 
 ### `hooks/agent-session/` 子 Hooks / 模块（15 个）
 
@@ -535,7 +540,7 @@ components/models-config/     模型配置弹窗的子组件
 
 ## 12. API 路由清单
 
-> 共 **38** 条 `route.ts`（2026-08-03 文件系统盘点：含 LTM 5 条）。
+> 共 **39** 条 `route.ts`（2026-08-03 文件系统盘点：含 LTM 5 条）。
 
 ### Agent 会话交互（3 条）
 
@@ -555,7 +560,7 @@ components/models-config/     模型配置弹窗的子组件
 | `app/api/memory/forget/route.ts` | POST | 按 id 删除 memory / observation |
 | `app/api/memory/stats/route.ts` | GET | `?cwd=` 项目记忆计数 |
 
-实现与工具面见 `lib/ltm/`、`lib/desktop-ltm-extension.ts`；会话 JSONL 仍为独立 episodic 日志。可视化基线：[memory-architecture.html](./memory-architecture.html)；设计：[superpowers/specs/2026-08-03-long-term-memory-design.md](./superpowers/specs/2026-08-03-long-term-memory-design.md)。
+实现与工具面见 `lib/ltm/`、`lib/desktop-ltm-extension.ts`；会话 JSONL 仍为独立 episodic 日志。`/api/memory/*` 使用统一 JSON 错误契约：SQLite `BUSY` / `LOCKED` 在有界重试耗尽后返回 `503 { error: "ltm_busy" }`，禁用返回 `503 { error: "ltm_disabled" }`；带稳定错误码的响应同时返回 `errorCode` 和 `x-request-id`。可视化基线：[memory-architecture.html](./memory-architecture.html)；设计：[superpowers/specs/2026-08-03-long-term-memory-design.md](./superpowers/specs/2026-08-03-long-term-memory-design.md)。
 
 ### 会话浏览、分叉与导出（7 条）
 
@@ -582,7 +587,7 @@ components/models-config/     模型配置弹窗的子组件
 | 路由 | 方法 | 用途 |
 | --- | --- | --- |
 | `app/api/extensions/route.ts` | GET / POST | 列出已加载扩展、Skill 及诊断信息；切换扩展/Skill 状态 |
-| `app/api/skills/route.ts` | GET | 列出 / 启用 / 禁用技能 |
+| `app/api/skills/route.ts` | GET | 列出已加载技能（启用/禁用走 `POST /api/extensions`，它会校验目标位于允许的 skill 目录内） |
 | `app/api/skills/search/route.ts` | POST | 搜索远程技能 |
 | `app/api/skills/install/route.ts` | POST | 安装技能 |
 
@@ -620,12 +625,13 @@ components/models-config/     模型配置弹窗的子组件
 | `app/api/auth/logout/[provider]/route.ts` | POST | 登出 |
 | `app/api/auth/api-key/[provider]/route.ts` | GET / POST / DELETE | API Key 状态查询 / 保存 / 删除 |
 
-### 其他（2 条）
+### 其他（3 条）
 
 | 路由 | 方法 | 用途 |
 | --- | --- | --- |
-| `app/api/statusline/route.ts` | GET | git 分支与状态元数据 |
+| `app/api/statusline/route.ts` | GET | git 分支与状态元数据（`/statusline` 命令的供数端点，结果同时进入状态栏） |
 | `app/api/health/route.ts` | GET | 桌面端启动健康探测（`server-wait.ts` 调用） |
+| `app/api/usage/upstream/route.ts` | GET | 查询支持 provider 的上游用量 / 额度；支持 `provider` 单查与 `refresh` 刷新 |
 
 ---
 
@@ -657,10 +663,12 @@ components/models-config/     模型配置弹窗的子组件
 | `navigation.ts` | 主页面导航的单次超时、有限重试与错误封装 |
 | `port-selection.ts` | 端口选择 |
 | `server-wait.ts` | 等待 Next.js 子进程就绪 |
-| `csp.ts` | 内容安全策略 |
+| `csp.ts` | 内容安全策略（与 `lib/csp.ts` 保持两份且逐字一致，见下） |
 | `update-install-gate.ts` | 自动更新安装门闩 |
 | `log-format.ts` | 日志格式化 |
 | `env-filter.ts` | 过滤敏感环境变量传给子进程 |
+
+> **CSP 双份说明**：`electron/csp.ts` 与 `lib/csp.ts` 是同一张指令表的两份副本，因为 `electron/tsconfig.json` 的 `rootDir` 为 `electron/`，electron 侧无法 import `../lib`。`lib/csp.test.ts` 的 parity 用例断言两者输出逐字节相等——**改一侧必须同步另一侧**。
 
 ### 生产环境打包布局（Windows NSIS / macOS DMG 与 ZIP / Linux DEB 内）
 
@@ -885,7 +893,7 @@ Issue #20「对话进行当中突然白屏」的调研（[docs/research/issue-20
 
 2026-09-12 加固（#20/#33，实验与证据见 [docs/investigations/white-screen.md](investigations/white-screen.md)）：① 崩溃达自动重载上限后 `main.ts` 加载 `startup.html` 错误页（"页面多次崩溃，已停止自动恢复"），不再永久白屏；`child-process-gone` 仅记日志（GPU 崩溃由 Electron 回退软件渲染，盲目 reload 有死循环风险）。② 新增 `app/global-error.tsx` 补齐 layout 层兜底（替换整个根布局，自包含文档/样式，用 context-free 的 `translate()` 取词）与 `components/GlobalRuntimeErrorReporter`（`unhandledrejection`/`error` 全局收口，节流提示）。③ `lib/atomic-write.ts` 原子化 settings/desktop-settings 写盘——Windows 上 rename 会被并发读者 EPERM 阻塞，必须带界重试、预算耗尽降级直写。④ `lib/ltm/sqlite-backend.ts` 对 SQLITE_BUSY 做有界重试（快失败重试满额、慢失败最多一次，实验依据：跨进程持锁时写路径 ~0.3s 快速失败、busy_timeout 只对部分语句生效）。
 
-残余：上游 pi-ai 0.84.3 的 O(n²) reasoning_details 冻结（上游 issue #8648）症状是"卡住"非白屏，待上游发修复版升级；#33「另一终端致白屏」的最终触发机制仍待用户 `main.log`（跨进程共享面中唯一实锤破坏链是 LTM 的 SQLITE_BUSY，settings/.jsonl 撕裂已被实验否定）。
+残余：上游 pi-ai 的 O(n²) reasoning_details 冻结（上游 issue #8648）已于 0.84.4 修复，本仓库已随 SDK 升级到 1.1.0 一并消除；#33「另一终端致白屏」的最终触发机制仍待用户 `main.log`（跨进程共享面中唯一实锤破坏链是 LTM 的 SQLITE_BUSY，settings/.jsonl 撕裂已被实验否定）。
 
 ### 14.17 模型列表必须走 createAgentSessionServices（2026-09-08，#34）
 
@@ -899,17 +907,18 @@ Issue #20「对话进行当中突然白屏」的调研（[docs/research/issue-20
 
 | 类别 | 技术 | 版本 |
 | --- | --- | --- |
-| 框架 | Next.js（App Router） | 16.3.2 |
+| 框架 | Next.js（App Router） | 16.3.8 |
 | UI 库 | React | ^19.2.4 |
 | 样式 | Tailwind CSS + CSS 变量 | ^4.2.2 |
 | 类型 | TypeScript（strict） | ^5 |
 | Markdown | react-markdown | ^10.1.0 |
 | Markdown | remark-gfm | ^4.0.1 |
 | 代码高亮 | react-syntax-highlighter（Prism） | ^16.1.1 |
-| AI SDK | @earendil-works/pi-coding-agent | ^0.84.3 |
-| AI SDK | @earendil-works/pi-ai | ^0.84.3 |
+| AI SDK | @earendil-works/pi-coding-agent | ^1.1.0 |
+| AI SDK | @earendil-works/pi-ai | ^1.1.0 |
+| AI SDK | @earendil-works/pi-mcp | ^1.1.0 |
 | 品牌图标 | @lobehub/icons | ^5.6.0 |
-| 桌面壳 | Electron | ^43.4.1 |
+| 桌面壳 | Electron | ^43.7.7 |
 | 打包 | electron-builder（Windows NSIS；macOS Universal DMG + ZIP；Linux DEB） | ^26.15.3 |
 | 自动更新 | electron-updater | ^6.8.9 |
 | Lint | ESLint（flat config） | ^9 |

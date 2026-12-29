@@ -9,9 +9,12 @@ import {
   useReducer,
   useMemo,
 } from "react";
-import type { SessionInfo, SessionTreeNode, UserMessage } from "@/lib/types";
+import type { SessionInfo, SessionTreeNode, StatuslineResponse, UserMessage } from "@/lib/types";
 import type { FollowUpQueueSnapshot } from "@/lib/follow-up-queue";
-import { calculateSessionStats } from "./agent-session/session-stats";
+import {
+  calculateSessionStats,
+  type SessionStats,
+} from "./agent-session/session-stats";
 import { type AgentPhase } from "./agent-session/agent-phase";
 import {
   initialStreamingState,
@@ -77,7 +80,10 @@ export interface UseAgentSessionOptions {
   onAgentEndEvent?: () => void;
   onSessionCreated?: (session: SessionInfo) => void;
   onSessionForked?: (newSessionId: string) => void;
+  /** Receives the workspace status line snapshot (git + workspace state). */
+  onStatusline?: (status: StatuslineResponse) => void;
   modelsRefreshKey?: number;
+  followStreaming?: boolean;
   onBranchDataChange?: (
     tree: SessionTreeNode[],
     activeLeafId: string | null,
@@ -86,6 +92,7 @@ export interface UseAgentSessionOptions {
   onSystemPromptChange?: (prompt: string | null) => void;
 }
 
+/** Coordinates session state, SSE event streaming, model/tool selection, and scroll behavior for a chat session. */
 export function useAgentSession(opts: UseAgentSessionOptions) {
   const {
     session,
@@ -94,7 +101,9 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     onAgentEndEvent,
     onSessionCreated,
     onSessionForked,
+    onStatusline,
     modelsRefreshKey,
+    followStreaming = true,
     onBranchDataChange,
     onSystemPromptChange,
   } = opts;
@@ -123,6 +132,8 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
   const [agentRunning, setAgentRunning] = useState(false);
   const [retryInfo, setRetryInfo] = useState<RetryInfo | null>(null);
   const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
+  const [authoritativeSessionStats, setAuthoritativeSessionStats] =
+    useState<SessionStats | null>(null);
   const [systemPrompt, setSystemPrompt] = useState<string | null>(null);
   const [forkingEntryId, setForkingEntryId] = useState<string | null>(null);
   const [isCompacting, setIsCompacting] = useState(false);
@@ -251,6 +262,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     agentRunning,
     streamingMessage: streamState.streamingMessage,
     sessionKey: session?.id ?? null,
+    followStreaming,
   });
 
   const sessionIdRef = useRef<string | null>(session?.id ?? null);
@@ -291,10 +303,11 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     () => (isNew ? newSessionModel : currentModel),
     [isNew, newSessionModel, currentModel],
   );
-  const sessionStats = useMemo(
+  const calculatedSessionStats = useMemo(
     () => calculateSessionStats(messages),
     [messages],
   );
+  const sessionStats = authoritativeSessionStats ?? calculatedSessionStats;
 
   const loadSession = useCallback(
     async (sid: string, showLoading = false, includeState = false) => {
@@ -471,6 +484,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
                   (d: {
                     state?: {
                       contextUsage?: ContextUsage | null;
+                      sessionStats?: SessionStats | null;
                       systemPrompt?: string;
                       agentMode?: AgentMode;
                       followUpQueue?: FollowUpQueueSnapshot;
@@ -478,6 +492,9 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
                   }) => {
                     if (d.state?.contextUsage !== undefined) {
                       setContextUsage(d.state.contextUsage ?? null);
+                    }
+                    if (d.state?.sessionStats !== undefined) {
+                      setAuthoritativeSessionStats(d.state.sessionStats ?? null);
                     }
                     if (d.state?.systemPrompt !== undefined) {
                       setSystemPrompt(d.state.systemPrompt ?? null);
@@ -549,6 +566,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     connectEvents,
     onSessionCreated,
     onSessionForked,
+    onStatusline,
     onFollowUpQueueSnapshot: acceptFollowUpQueue,
     onPendingSteerQueued: handlePendingSteerQueued,
     onPendingSteerFailed: handlePendingSteerFailed,
@@ -635,6 +653,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     dispatch({ type: "reset" });
     setRetryInfo(reset.retryInfo);
     setContextUsage(reset.contextUsage);
+    setAuthoritativeSessionStats(null);
     setSystemPrompt(reset.systemPrompt);
     setForkingEntryId(reset.forkingEntryId);
     setIsCompacting(reset.isCompacting);
@@ -653,7 +672,9 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     fetch(withBasePath("/api/desktop-settings"))
       .then((r) => r.json())
       .then((d: { defaultAgentMode?: AgentMode }) => {
-        if (!cancelled && d.defaultAgentMode) setAgentMode(d.defaultAgentMode);
+        if (!cancelled && d.defaultAgentMode) {
+          setAgentMode(d.defaultAgentMode);
+        }
       })
       .catch(() => {});
 
@@ -672,6 +693,9 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
       if (patch.connectEvents) connectEvents(sid);
       if (patch.isCompacting !== undefined) setIsCompacting(patch.isCompacting);
       if (patch.contextUsage !== undefined) setContextUsage(patch.contextUsage);
+      if (loaded?.agentState?.state?.sessionStats !== undefined) {
+        setAuthoritativeSessionStats(loaded.agentState.state.sessionStats ?? null);
+      }
       if (patch.systemPrompt !== undefined) setSystemPrompt(patch.systemPrompt);
       const loadedQueue = loaded?.agentState?.state?.followUpQueue;
       if (loadedQueue) acceptFollowUpQueue(loadedQueue);

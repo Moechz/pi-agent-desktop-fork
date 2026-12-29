@@ -123,9 +123,8 @@ export async function exportSessionToHtml(
   input: string | SessionManager,
   options?: HtmlExportOptions
 ): Promise<string> {
-  // Pi 没有从公共入口导出 HTML 导出：这里在运行时从外部包目录里动态加载
-  // （pi-coding-agent 已在 serverExternalPackages 里），避免 Next/Turbopack 把
-  // Pi 的 worker/WASM（quickjs-wasi）打进 bundle 而导致构建失败。
+  // Pi does not expose HTML export from its public entry. Resolve it inside
+  // the installed external package so Next does not bundle Pi's workers/WASM.
   const exporterUrl = pathToFileURL(join(getPackageDir(), "dist/core/export-html/index.js")).href;
   const { exportFromFile, exportSessionToHtml: piExportSessionToHtml } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ exporterUrl) as typeof import("../node_modules/@earendil-works/pi-coding-agent/dist/core/export-html/index.js");
   if (typeof input === "string") {

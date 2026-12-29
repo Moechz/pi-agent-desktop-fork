@@ -1,10 +1,9 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeImage, shell, utilityProcess, nativeTheme } from "electron";
-import type { UpdateInfo } from "electron-updater";
+import { app, autoUpdater as nativeUpdater, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell, utilityProcess } from "electron";
 import path from "path";
 import { appendFileSync, mkdirSync } from "fs";
 import { spawn } from "child_process";
 import net from "net";
-import { createTray, updateTrayMenu } from "./tray";
+import { createTray, updateTrayMenu, type TrayOptions } from "./tray";
 import { mainT, normalizeMainLocale, type MainLocale } from "./i18n";
 import { waitForNextServerReady } from "./server-wait";
 import { killProcessDescendants, killProcessTree } from "./process-tree";
@@ -16,13 +15,25 @@ import { loadPageWithRetry } from "./navigation";
 import { formatElectronLogLine, deriveScope, type ElectronLogLevel } from "./log-format";
 import {
   createUpdateInstallState,
+  createUpdateStatusPayload,
   decideQuitAndInstall,
   markUpdateDownloaded,
+  transitionUpdateStatus,
   type UpdateInstallState,
+  type UpdateStatusPayload,
 } from "./update-install-gate";
+import { stageMacUpdate } from "./update-mac-staging";
+import { launchWindowsInstaller } from "./update-windows-installer";
 import { buildElectronCspHeader } from "./csp";
 import { getAppIconPath } from "./app-icon";
 import { applyTitleBarOverlayTheme, titleBarWindowOptions } from "./title-bar-overlay";
+import {
+  buildContextMenuTemplate,
+  decideWindowCloseAction,
+  isCloseAction,
+  readCloseActionFromDisk,
+  type CloseAction,
+} from "./window-options";
 import {
   ServerProcess,
   wrapChildServerProcess,
@@ -57,23 +68,277 @@ app.on("second-instance", () => {
 let mainWindow: BrowserWindow | null = null;
 let nextProcess: ServerProcess | null = null;
 let isQuitting = false;
+let closeAction: CloseAction | null = null;
 let logFilePath: string | null = null;
 
 /** 界面语言（渲染进程通过 set-locale 同步；首帧用系统语言兜底） */
 let uiLocale: MainLocale = normalizeMainLocale(app.getLocale());
 let trayRef: Electron.Tray | null = null;
+let trayOptionsRef: TrayOptions | undefined;
 const DEFAULT_PORT = 30141;
 let serverState: ServerState = "starting";
 let activePort: number | null = null;
 let startupUiReady = false;
 let restartAttempts: number[] = [];
 let updateInstallState: UpdateInstallState = createUpdateInstallState();
+let updateStatus: UpdateStatusPayload = createUpdateStatusPayload(app.getVersion());
+let autoUpdaterInitialized = false;
+let checkInFlight = false;
+let downloadInFlight = false;
+let interactiveUpdateCheck = false;
+let installInFlight = false;
+let macUpdateStaged = false;
+let downloadedInstallerPath: string | null = null;
 
 export function setQuitting(val: boolean) {
   isQuitting = val;
 }
-export function getQuitting(): boolean {
-  return isQuitting;
+
+function broadcastUpdateStatus(nextStatus: UpdateStatusPayload) {
+  updateStatus = nextStatus;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("update-status", updateStatus);
+  }
+}
+
+async function ensureAutoUpdaterInitialized() {
+  const { autoUpdater } = await import("electron-updater");
+  if (autoUpdaterInitialized) {
+    return autoUpdater;
+  }
+  autoUpdaterInitialized = true;
+  // 不自动下载：让用户决定是否下载（避免流量敏感环境静默下载大文件，
+  // 也避免渲染进程 XSS 触发 quitAndInstall 路径）。
+  autoUpdater.autoDownload = false;
+  // “Later” must also defer installation across a normal app quit.
+  autoUpdater.autoInstallOnAppQuit = false;
+
+  autoUpdater.on("checking-for-update", () => {
+    logInfo("autoUpdater checking-for-update");
+    broadcastUpdateStatus(transitionUpdateStatus(updateStatus, { type: "checking" }));
+  });
+
+  autoUpdater.on("update-available", (info) => {
+    logInfo("autoUpdater update-available", info);
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, { type: "available", version: info.version })
+    );
+    // Notify renderer (if window is alive) for in-app banner
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("update-available", { version: info.version });
+    }
+    // Interactive checks from SettingsModal / tray already present the in-app
+    // update card; only show the native dialog for background startup checks.
+    if (interactiveUpdateCheck) {
+      return;
+    }
+    // 弹 dialog 问用户是否下载（因为 autoDownload=false）
+    // Fallback dialog: works with or without a parent window（与 update-downloaded 一致）
+    const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+    const options = {
+      type: "info" as const,
+      title: mainT("update.availableTitle", uiLocale),
+      message: mainT("update.availableMessage", uiLocale, { version: info.version }),
+      detail: mainT("update.availableDetail", uiLocale),
+      buttons: [mainT("update.download", uiLocale), mainT("update.later", uiLocale)],
+      defaultId: 0,
+      cancelId: 1,
+    };
+    const dialogPromise = parent
+      ? dialog.showMessageBox(parent, options)
+      : dialog.showMessageBox(options);
+    dialogPromise
+      .then(({ response }) => {
+        logInfo("Update download dialog response", { response });
+        if (response === 0 && !downloadInFlight && !updateInstallState.updateDownloaded) {
+          downloadInFlight = true;
+          broadcastUpdateStatus(
+            transitionUpdateStatus(updateStatus, {
+              type: "downloading",
+              percent: 0,
+              transferred: 0,
+              total: 0,
+            })
+          );
+          autoUpdater
+            .downloadUpdate()
+            .catch((err: unknown) => {
+              logError(
+                "Auto-update download failed",
+                err instanceof Error ? err : new Error(String(err))
+              );
+            })
+            .finally(() => {
+              downloadInFlight = false;
+            });
+        }
+      })
+      .catch((err: unknown) => {
+        logError(
+          "Update dialog failed",
+          err instanceof Error ? err : new Error(String(err))
+        );
+      });
+  });
+
+  autoUpdater.on("update-not-available", (info) => {
+    logInfo("autoUpdater update-not-available", info);
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, { type: "not-available", version: info.version })
+    );
+  });
+
+  autoUpdater.on("download-progress", (info) => {
+    logInfo("autoUpdater download-progress", {
+      percent: info.percent,
+      transferred: info.transferred,
+      total: info.total,
+    });
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, {
+        type: "downloading",
+        percent: info.percent,
+        transferred: info.transferred,
+        total: info.total,
+      })
+    );
+  });
+
+  autoUpdater.on("update-downloaded", (info) => {
+    logInfo("autoUpdater update-downloaded", info);
+    downloadInFlight = false;
+    downloadedInstallerPath = info.downloadedFile;
+    updateInstallState = markUpdateDownloaded(updateInstallState, info.version);
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, { type: "downloaded", version: info.version })
+    );
+    mainWindow?.webContents.send("update-downloaded", { version: info.version });
+    // mainWindow 可能已被销毁（用户关闭到托盘后退出）；fallback 到无父窗口版本
+    // 让用户仍能看到提示，而非抛 "Cannot read properties of null"。
+    const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+    const options = {
+      type: "info" as const,
+      title: mainT("update.downloadedTitle", uiLocale),
+      message: mainT("update.downloadedMessage", uiLocale, { version: info.version }),
+      buttons: [mainT("update.restartNow", uiLocale), mainT("update.later", uiLocale)],
+      defaultId: 0,
+    };
+    const showPromise = parent
+      ? dialog.showMessageBox(parent, options)
+      : dialog.showMessageBox(options);
+    showPromise
+      .then(({ response }) => {
+        logInfo("Update restart dialog response", { response });
+        if (response === 0) {
+          void runQuitAndInstall();
+        }
+      })
+      .catch((err: unknown) => {
+        logError(
+          "Update restart dialog failed",
+          err instanceof Error ? err : new Error(String(err))
+        );
+      });
+  });
+
+  autoUpdater.on("error", (err) => {
+    logError("autoUpdater error", err);
+    downloadInFlight = false;
+    if (installInFlight && process.platform === "darwin" && !macUpdateStaged) return;
+    if (installInFlight) {
+      installInFlight = false;
+      setQuitting(false);
+    }
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, {
+        type: "error",
+        message: err instanceof Error ? err.message : String(err),
+      })
+    );
+  });
+
+  return autoUpdater;
+}
+
+async function runQuitAndInstall(): Promise<{ ok: boolean; version?: string | null }> {
+  const decision = decideQuitAndInstall(updateInstallState);
+  if (!decision.allowed) return { ok: false };
+  if (installInFlight) return { ok: true };
+  installInFlight = true;
+  try {
+    const autoUpdater = await ensureAutoUpdaterInitialized();
+    if (process.platform === "darwin" && !macUpdateStaged) {
+      await stageMacUpdate(nativeUpdater);
+      macUpdateStaged = true;
+    }
+    if (process.platform === "win32") {
+      // NSIS is already verified by electron-updater. Wait for the installer
+      // process to start before quitting so a launch failure remains retryable.
+      const installerPath = downloadedInstallerPath;
+      if (!installerPath) throw new Error("Missing downloaded NSIS installer path");
+      await launchWindowsInstaller(installerPath);
+      app.quit();
+      return { ok: true, version: decision.version };
+    }
+    // Native macOS quitAndInstall can close windows before before-quit fires.
+    setQuitting(true);
+    autoUpdater.quitAndInstall();
+    // BaseUpdater may emit an error synchronously without throwing or quitting.
+    if (!installInFlight) return { ok: false };
+    return { ok: true, version: decision.version };
+  } catch (error) {
+    installInFlight = false;
+    setQuitting(false);
+    const message = error instanceof Error ? error.message : String(error);
+    logError("Update installation failed", error);
+    broadcastUpdateStatus(transitionUpdateStatus(updateStatus, { type: "error", message }));
+    return { ok: false };
+  }
+}
+
+async function runCheckForUpdates(options?: {
+  interactive?: boolean;
+}): Promise<UpdateStatusPayload> {
+  if (!app.isPackaged) {
+    logInfo("checkForUpdates skipped: app is not packaged");
+    broadcastUpdateStatus(transitionUpdateStatus(updateStatus, { type: "unsupported" }));
+    return updateStatus;
+  }
+  if (
+    updateInstallState.updateDownloaded ||
+    updateStatus.status === "downloaded" ||
+    updateStatus.status === "downloading" ||
+    downloadInFlight ||
+    checkInFlight
+  ) {
+    logInfo("checkForUpdates skipped: update already in progress or downloaded", {
+      status: updateStatus.status,
+      checkInFlight,
+      downloadInFlight,
+    });
+    return updateStatus;
+  }
+  checkInFlight = true;
+  if (options?.interactive) {
+    interactiveUpdateCheck = true;
+  }
+  try {
+    const autoUpdater = await ensureAutoUpdaterInitialized();
+    logInfo("Checking for updates");
+    await autoUpdater.checkForUpdates();
+  } catch (err) {
+    logError("Auto-update check failed:", err);
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, {
+        type: "error",
+        message: err instanceof Error ? err.message : String(err),
+      })
+    );
+  } finally {
+    checkInFlight = false;
+    interactiveUpdateCheck = false;
+  }
+  return updateStatus;
 }
 
 // ---------------------------------------------------------------------------
@@ -310,6 +575,7 @@ function cleanup() {
 // ---------------------------------------------------------------------------
 // Window
 // ---------------------------------------------------------------------------
+/** Creates and configures the primary Electron BrowserWindow, including CSP, navigation guards, context menu, and close behavior. */
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -337,6 +603,7 @@ function createWindow() {
 
   installNavigationGuards(mainWindow);
   installCrashRecovery(mainWindow);
+  installContextMenu(mainWindow);
 
   // Inject a Content-Security-Policy header into every response loaded in the
   // main window's session. Next.js does not emit CSP on its own, so without
@@ -364,9 +631,17 @@ function createWindow() {
   });
 
   mainWindow.on("close", (e) => {
-    if (!isQuitting) {
+    const effectiveCloseAction = closeAction ?? readCloseActionFromDisk();
+    const decision = decideWindowCloseAction({
+      isQuitting,
+      closeAction: effectiveCloseAction,
+    });
+    if (decision === "hide-to-tray") {
       e.preventDefault();
       mainWindow?.hide();
+    } else if (decision === "quit-app") {
+      isQuitting = true;
+      setTimeout(() => app.quit());
     }
   });
 
@@ -506,6 +781,19 @@ function installCrashRecovery(window: BrowserWindow) {
   });
 }
 
+/** Attaches the native right-click context menu (Cut/Copy/Paste/Select All/Copy Link) to a BrowserWindow. */
+function installContextMenu(window: BrowserWindow) {
+  window.webContents.on("context-menu", (_event, params) => {
+    if (window.isDestroyed()) return;
+    const template = buildContextMenuTemplate(params, {
+      locale: app.getLocale(),
+      onCopyLink: (url) => clipboard.writeText(url),
+    });
+    const menu = Menu.buildFromTemplate(template);
+    menu.popup({ window });
+  });
+}
+
 function installNavigationGuards(window: BrowserWindow) {
   window.webContents.on("will-navigate", (event, url) => {
     if (!isAllowedAppUrl(url)) {
@@ -527,6 +815,7 @@ function installNavigationGuards(window: BrowserWindow) {
 // ---------------------------------------------------------------------------
 // IPC handlers
 // ---------------------------------------------------------------------------
+/** Registers Electron main-process IPC handlers for directory selection, updates, theme, and window close action. */
 function registerIpcHandlers() {
   ipcMain.handle("select-directory", async () => {
     const targetWindow = BrowserWindow.getFocusedWindow() ?? mainWindow ?? undefined;
@@ -540,17 +829,57 @@ function registerIpcHandlers() {
     return result.canceled ? null : (result.filePaths[0] ?? null);
   });
 
+  ipcMain.handle("get-app-info", () => {
+    return {
+      version: app.getVersion(),
+      isPackaged: app.isPackaged,
+      platform: process.platform,
+    };
+  });
+
+  ipcMain.handle("get-update-status", () => {
+    return updateStatus;
+  });
+
+  ipcMain.handle("check-for-updates", async () => {
+    logInfo("checkForUpdates requested from renderer");
+    return runCheckForUpdates({ interactive: true });
+  });
+
+  ipcMain.handle("download-update", async () => {
+    logInfo("downloadUpdate requested from renderer");
+    if (!app.isPackaged) {
+      return { ok: false, error: "Updates are only available in packaged builds" };
+    }
+    if (updateInstallState.updateDownloaded || downloadInFlight) {
+      return { ok: true };
+    }
+    downloadInFlight = true;
+    broadcastUpdateStatus(
+      transitionUpdateStatus(updateStatus, {
+        type: "downloading",
+        percent: updateStatus.percent ?? 0,
+        transferred: updateStatus.transferred ?? 0,
+        total: updateStatus.total ?? 0,
+      })
+    );
+    try {
+      const autoUpdater = await ensureAutoUpdaterInitialized();
+      await autoUpdater.downloadUpdate();
+      return { ok: true };
+    } catch (err) {
+      logError("Manual update download failed:", err);
+      const message = err instanceof Error ? err.message : String(err);
+      broadcastUpdateStatus(transitionUpdateStatus(updateStatus, { type: "error", message }));
+      return { ok: false, error: message };
+    } finally {
+      downloadInFlight = false;
+    }
+  });
+
   ipcMain.handle("quit-and-install", async () => {
     logInfo("quitAndInstall requested from renderer");
-    const decision = decideQuitAndInstall(updateInstallState);
-    if (!decision.allowed) {
-      logInfo("quitAndInstall refused", { reason: decision.reason });
-      return { ok: false, error: decision.reason };
-    }
-    setQuitting(true);
-    const { autoUpdater } = await import("electron-updater");
-    autoUpdater.quitAndInstall();
-    return { ok: true, version: decision.version };
+    return runQuitAndInstall();
   });
 
   ipcMain.on("set-theme", (_event, isDark: boolean) => {
@@ -562,7 +891,13 @@ function registerIpcHandlers() {
     if (next === uiLocale) return;
     uiLocale = next;
     if (trayRef && mainWindow && !mainWindow.isDestroyed()) {
-      updateTrayMenu(trayRef, mainWindow, uiLocale);
+      updateTrayMenu(trayRef, mainWindow, trayOptionsRef, uiLocale);
+    }
+  });
+
+  ipcMain.on("set-close-action", (_event, action: unknown) => {
+    if (isCloseAction(action)) {
+      closeAction = action;
     }
   });
 }
@@ -613,7 +948,20 @@ app.whenReady().then(async () => {
 
     createWindow();
     logStartupTiming("window created");
-    trayRef = createTray(mainWindow!, uiLocale);
+    trayOptionsRef = {
+      onOpenSettings: (tab = "general") => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send("open-settings", { tab });
+        }
+      },
+      onCheckForUpdates: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send("open-settings", { tab: "about" });
+        }
+        void runCheckForUpdates({ interactive: true });
+      },
+    };
+    trayRef = createTray(mainWindow!, trayOptionsRef, uiLocale);
     startupUiReady = true;
 
     nextProcess = startNextServer(port);
@@ -627,114 +975,8 @@ app.whenReady().then(async () => {
 
     // Auto-update check (production only, delayed 30s)
     if (app.isPackaged) {
-      setTimeout(async () => {
-        try {
-          const { autoUpdater } = await import("electron-updater");
-          // 不自动下载：让用户决定是否下载（避免流量敏感环境静默下载大文件，
-          // 也避免渲染进程 XSS 触发 quitAndInstall 路径）。
-          autoUpdater.autoDownload = false;
-          logInfo("Checking for updates");
-
-          // Forward update events to renderer
-          autoUpdater.on("checking-for-update", () => {
-            logInfo("autoUpdater checking-for-update");
-          });
-
-          autoUpdater.on("update-available", (info: UpdateInfo) => {
-            logInfo("autoUpdater update-available", info);
-            // Notify renderer (if window is alive) for in-app banner
-            if (mainWindow && !mainWindow.isDestroyed()) {
-              mainWindow.webContents.send("update-available", { version: info.version });
-            }
-            // 弹 dialog 问用户是否下载（因为 autoDownload=false）
-            // Fallback dialog: works with or without a parent window（与 update-downloaded 一致）
-            const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
-            const options = {
-              type: "info" as const,
-              title: mainT("update.availableTitle", uiLocale),
-              message: mainT("update.availableMessage", uiLocale, { version: info.version }),
-              detail: mainT("update.availableDetail", uiLocale),
-              buttons: [mainT("update.download", uiLocale), mainT("update.later", uiLocale)],
-              defaultId: 0,
-              cancelId: 1,
-            };
-            const dialogPromise = parent
-              ? dialog.showMessageBox(parent, options)
-              : dialog.showMessageBox(options);
-            dialogPromise
-              .then(({ response }) => {
-                logInfo("Update download dialog response", { response });
-                if (response === 0) {
-                  autoUpdater.downloadUpdate().catch((err: unknown) => {
-                    logError(
-                      "Auto-update download failed",
-                      err instanceof Error ? err : new Error(String(err))
-                    );
-                  });
-                }
-              })
-              .catch((err: unknown) => {
-                logError(
-                  "Update dialog failed",
-                  err instanceof Error ? err : new Error(String(err))
-                );
-              });
-          });
-
-          autoUpdater.on("update-not-available", (info: UpdateInfo) => {
-            logInfo("autoUpdater update-not-available", info);
-          });
-
-          autoUpdater.on("download-progress", (info) => {
-            logInfo("autoUpdater download-progress", {
-              percent: info.percent,
-              transferred: info.transferred,
-              total: info.total,
-            });
-          });
-
-          autoUpdater.on("update-downloaded", (info: UpdateInfo) => {
-            logInfo("autoUpdater update-downloaded", info);
-            updateInstallState = markUpdateDownloaded(updateInstallState, info.version);
-            mainWindow?.webContents.send("update-downloaded", { version: info.version });
-            // mainWindow 可能已被销毁（用户关闭到托盘后退出）；fallback 到无父窗口版本
-            // 让用户仍能看到提示，而非抛 "Cannot read properties of null"。
-            const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
-            const options = {
-              type: "info" as const,
-              title: mainT("update.downloadedTitle", uiLocale),
-              message: mainT("update.downloadedMessage", uiLocale, { version: info.version }),
-              buttons: [mainT("update.restartNow", uiLocale), mainT("update.later", uiLocale)],
-              defaultId: 0,
-            };
-            const showPromise = parent
-              ? dialog.showMessageBox(parent, options)
-              : dialog.showMessageBox(options);
-            showPromise
-              .then(({ response }) => {
-                logInfo("Update restart dialog response", { response });
-                if (response === 0) {
-                  setQuitting(true);
-                  logInfo("Calling autoUpdater.quitAndInstall");
-                  autoUpdater.quitAndInstall();
-                }
-              })
-              .catch((err: unknown) => {
-                logError(
-                  "Update restart dialog failed",
-                  err instanceof Error ? err : new Error(String(err))
-                );
-              });
-          });
-
-          autoUpdater.on("error", (err) => {
-            logError("autoUpdater error", err);
-          });
-
-          autoUpdater.checkForUpdates();
-        } catch (err) {
-          logError("Auto-update check failed:", err);
-        }
+      setTimeout(() => {
+        void runCheckForUpdates();
       }, 30_000);
     }
   } catch (err) {

@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isNearBottom } from "./chat-scroll-metrics";
+import {
+  shouldFollowAgentSettle,
+  shouldFollowStreamingUpdate,
+} from "./chat-scroll-policy";
 
 interface UseChatScrollOptions {
   messageCount: number;
@@ -9,13 +13,16 @@ interface UseChatScrollOptions {
   streamingMessage?: unknown;
   /** 当前会话 id：变化时复位“初次定位”标记并重新滚到底部 */
   sessionKey?: string | null;
+  followStreaming?: boolean;
 }
 
+/** Manages chat transcript scroll tracking and conditional auto-scrolling on user send, streaming updates, and agent settle. */
 export function useChatScroll({
   messageCount,
   agentRunning,
   streamingMessage,
   sessionKey,
+  followStreaming = true,
 }: UseChatScrollOptions) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -126,18 +133,31 @@ export function useChatScroll({
 
   // During streaming/thinking/tool execution, auto-scroll to bottom if user is at bottom
   useEffect(() => {
-    if (agentRunning && isAtBottomRef.current) {
+    if (
+      shouldFollowStreamingUpdate({
+        agentRunning,
+        isAtBottom: isAtBottomRef.current,
+        followStreaming,
+      })
+    ) {
       scrollToBottom("auto");
     }
-  }, [streamingMessage, messageCount, agentRunning, scrollToBottom]);
+  }, [streamingMessage, messageCount, agentRunning, followStreaming, scrollToBottom]);
 
   // When the agent settles or the transcript changes while at the bottom,
   // smoothly follow the new context without interrupting manual history review.
   useEffect(() => {
-    if (!agentRunning && initialScrollDoneRef.current && isAtBottomRef.current) {
+    if (
+      shouldFollowAgentSettle({
+        agentRunning,
+        initialScrollDone: initialScrollDoneRef.current,
+        isAtBottom: isAtBottomRef.current,
+        followStreaming,
+      })
+    ) {
       scrollToBottom("smooth");
     }
-  }, [agentRunning, messageCount, scrollToBottom]);
+  }, [agentRunning, messageCount, followStreaming, scrollToBottom]);
 
   return {
     messagesEndRef,

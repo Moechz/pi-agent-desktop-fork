@@ -37,6 +37,17 @@ export const BUILTIN_SLASH_COMMANDS: BuiltinSlashCommandDef[] = [
   { id: "statusline", label: "/statusline", insertText: "/statusline", descriptionKey: "slash.statusline", kind: "command" },
 ];
 
+/**
+ * Slash commands the client answers itself.
+ *
+ * A command that is listed in the menu but missing here would fall through to
+ * the model as a plain message, so the dispatcher is typed against this list:
+ * adding a command to the menu without wiring a handler fails to compile.
+ */
+export const CLIENT_HANDLED_SLASH_COMMAND_IDS = ["compact", "tools", "skills", "statusline"] as const;
+
+export type ClientHandledSlashCommandId = (typeof CLIENT_HANDLED_SLASH_COMMAND_IDS)[number];
+
 export function getSlashTriggerQuery(value: string, caretIndex: number): string | null {
   if (caretIndex < 1) return null;
   const beforeCaret = value.slice(0, caretIndex);

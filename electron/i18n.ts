@@ -12,6 +12,8 @@ export type MainLocale = "en" | "zh-CN";
 const STRINGS = {
   "tray.showWindow": { en: "Show window", "zh-CN": "显示窗口" },
   "tray.quit": { en: "Quit", "zh-CN": "退出" },
+  "tray.settings": { en: "Settings", "zh-CN": "设置" },
+  "tray.checkForUpdates": { en: "Check for Updates", "zh-CN": "检查更新" },
   "update.availableTitle": { en: "Update Available", "zh-CN": "有可用更新" },
   "update.availableMessage": {
     en: "A new version ({version}) is available.",

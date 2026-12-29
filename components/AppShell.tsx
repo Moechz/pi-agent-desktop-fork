@@ -15,14 +15,15 @@ import { ExtensionsConfigModal } from "./ExtensionsConfigModal";
 import { SessionExportModal } from "./SessionExportModal";
 import { BranchCloneModal, type BranchCloneMode } from "./BranchCloneModal";
 import { DirectoryPickerHost } from "./DirectoryPickerHost";
+import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import { useTheme } from "@/hooks/useTheme";
-import type { SessionInfo, SessionTreeNode } from "@/lib/types";
+import type { SessionInfo, SessionTreeNode, StatuslineResponse } from "@/lib/types";
 import type { ChatInputHandle } from "./ChatInput";
 import { usePanelLayout } from "@/hooks/usePanelLayout";
 import { useDismissOnOutsideClick } from "@/hooks/useDismissOnOutsideClick";
 import { fetchSession } from "@/hooks/agent-session/session-loader-api";
 import { useFileTabs } from "@/hooks/useFileTabs";
-import { StatsBar } from "./StatsBar";
+import { StatsBar, type SessionStats, type ContextUsage } from "./StatsBar";
 import { useI18n } from "./I18nProvider";
 import { LOCALE_ENDONYMS, SUPPORTED_LOCALES, type LocalePreference } from "@/lib/i18n";
 
@@ -42,6 +43,7 @@ const SHELL_MENU_GAP = 6;
 const SHELL_MENU_EDGE_PADDING = 8;
 const SHELL_MENU_RIGHT_OFFSET = 4;
 
+/** Top-level application shell managing sidebars, chat workspace, file viewer tabs, and global modals/settings. */
 export function AppShell() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -57,6 +59,12 @@ export function AppShell() {
   const [modelsRefreshKey, setModelsRefreshKey] = useState(0);
   const [skillsConfigOpen, setSkillsConfigOpen] = useState(false);
   const [extensionsModalOpen, setExtensionsModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab>("general");
+  const [settingsAutoCheck, setSettingsAutoCheck] = useState(false);
+  const [hasUpdateBadge, setHasUpdateBadge] = useState(false);
+  const [followStreaming, setFollowStreaming] = useState(true);
+  const desktopSettingsRevisionRef = useRef(0);
   const [shellMenuOpen, setShellMenuOpen] = useState(false);
   const shellMenuRef = useRef<HTMLDivElement>(null);
   // 菜单本体（portal 到 body 后与按钮容器分处两棵子树）
@@ -119,26 +127,44 @@ export function AppShell() {
     setSystemPrompt(prompt);
   }, []);
 
-  const [sessionStats, setSessionStats] = useState<{
-    tokens: { input: number; output: number; cacheRead: number; cacheWrite: number };
-    cost?: number;
-  } | null>(null);
-  const [contextUsage, setContextUsage] = useState<{
-    percent: number | null;
-    contextWindow: number;
-    tokens: number | null;
-  } | null>(null);
+  const [sessionStats, setSessionStats] = useState<SessionStats | null>(null);
+  const [currentModel, setCurrentModel] = useState<{ provider: string; modelId: string } | null>(null);
+  const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
+  // Workspace status line (git + workspace state), refreshed by /statusline.
+  const [statusline, setStatusline] = useState<StatuslineResponse | null>(null);
+  // /statusline toggles the workspace section of the status bar.
+  const [statuslineVisible, setStatuslineVisible] = useState(false);
 
-  const handleSessionStatsChange = useCallback(
-    (stats: { tokens: { input: number; output: number; cacheRead: number; cacheWrite: number }; cost?: number } | null) => {
-      setSessionStats(stats);
-    },
-    []
-  );
+  const handleSessionStatsChange = useCallback((stats: SessionStats | null) => {
+    setSessionStats(stats);
+  }, []);
 
-  const handleContextUsageChange = useCallback(
-    (usage: { percent: number | null; contextWindow: number; tokens: number | null } | null) => {
-      setContextUsage(usage);
+  const handleModelChange = useCallback((model: { provider: string; modelId: string } | null) => {
+    setCurrentModel(model);
+  }, []);
+
+  const handleContextUsageChange = useCallback((usage: ContextUsage | null) => {
+    setContextUsage(usage);
+  }, []);
+
+  const handleStatusline = useCallback((status: StatuslineResponse) => {
+    setStatusline(status);
+    setStatuslineVisible((visible) => !visible);
+  }, []);
+
+  const handleDesktopSettingsChange = useCallback(
+    (settings: { followStreaming?: boolean; closeAction?: "tray" | "quit" }) => {
+      desktopSettingsRevisionRef.current += 1;
+      if (typeof settings.followStreaming === "boolean") {
+        setFollowStreaming(settings.followStreaming);
+      }
+      if (settings.closeAction === "tray" || settings.closeAction === "quit") {
+        (
+          window as Window & {
+            electronAPI?: { setCloseAction?: (action: "tray" | "quit") => void };
+          }
+        ).electronAPI?.setCloseAction?.(settings.closeAction);
+      }
     },
     []
   );
@@ -409,9 +435,80 @@ export function AppShell() {
   );
 
 
-  // Keyboard shortcuts: Windows-oriented app commands.
+  useEffect(() => {
+    const win = window as Window & {
+      electronAPI?: {
+        onOpenSettings?: (cb: (payload: { tab?: SettingsTab }) => void) => () => void;
+        onUpdateStatus?: (cb: (status: { status: string }) => void) => () => void;
+        onUpdateAvailable?: (cb: () => void) => () => void;
+        onUpdateDownloaded?: (cb: () => void) => () => void;
+      };
+    };
+    const cleanups: (() => void)[] = [];
+    if (win.electronAPI?.onOpenSettings) {
+      cleanups.push(
+        win.electronAPI.onOpenSettings((payload) => {
+          setSettingsInitialTab(payload?.tab ?? "general");
+          setSettingsModalOpen(true);
+        })
+      );
+    }
+    if (win.electronAPI?.onUpdateStatus) {
+      cleanups.push(
+        win.electronAPI.onUpdateStatus((status) => {
+          setHasUpdateBadge(status.status === "available" || status.status === "downloaded");
+        })
+      );
+    }
+    if (win.electronAPI?.onUpdateAvailable) {
+      cleanups.push(win.electronAPI.onUpdateAvailable(() => setHasUpdateBadge(true)));
+    }
+    if (win.electronAPI?.onUpdateDownloaded) {
+      cleanups.push(win.electronAPI.onUpdateDownloaded(() => setHasUpdateBadge(true)));
+    }
+    let cancelled = false;
+    const revision = desktopSettingsRevisionRef.current;
+    fetch(withBasePath("/api/desktop-settings"))
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            closeAction?: "tray" | "quit";
+            followStreaming?: boolean;
+          } | null
+        ) => {
+          if (cancelled || revision !== desktopSettingsRevisionRef.current || !data) {
+            return;
+          }
+          if (typeof data.followStreaming === "boolean") {
+            setFollowStreaming(data.followStreaming);
+          }
+          if (data.closeAction === "tray" || data.closeAction === "quit") {
+            (
+              window as Window & {
+                electronAPI?: { setCloseAction?: (action: "tray" | "quit") => void };
+              }
+            ).electronAPI?.setCloseAction?.(data.closeAction);
+          }
+        }
+      )
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      for (const cleanup of cleanups) cleanup();
+    };
+  }, []);
+
+  // Keyboard shortcuts: Windows-oriented app commands + universal Cmd/Ctrl+, for Settings.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key === ",") {
+        e.preventDefault();
+        setSettingsInitialTab("general");
+        setSettingsModalOpen((open) => !open);
+        return;
+      }
+
       if (!e.ctrlKey || e.metaKey || isEditableTarget(e.target)) return;
       const key = e.key.toLowerCase();
 
@@ -521,6 +618,7 @@ export function AppShell() {
               label: t("shell.models"),
               onClick: () => setModelsConfigOpen(true),
               disabled: false,
+              badge: false,
               icon: (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -540,6 +638,7 @@ export function AppShell() {
               label: t("shell.skills"),
               onClick: () => setSkillsConfigOpen(true),
               disabled: !activeCwd && !selectedSession?.cwd && !newSessionCwd,
+              badge: false,
               icon: (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2L2 7l10 5 10-5-10-5z" />
@@ -548,22 +647,43 @@ export function AppShell() {
                 </svg>
               ),
             },
-          ] as { label: string; onClick: () => void; disabled: boolean; icon: React.ReactNode }[]
-        ).map(({ label, onClick, disabled, icon }) => (
+            {
+              label: t("shell.settings"),
+              onClick: () => {
+                setSettingsInitialTab("general");
+                setSettingsModalOpen(true);
+              },
+              disabled: false,
+              badge: hasUpdateBadge,
+              icon: (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              ),
+            },
+          ] as { label: string; onClick: () => void; disabled: boolean; badge?: boolean; icon: React.ReactNode }[]
+        ).map(({ label, onClick, disabled, badge, icon }) => (
           <button
             key={label}
             onClick={onClick}
             disabled={disabled}
             title={label}
             aria-label={label}
-            className={`flex items-center justify-center gap-1.5 h-control-height px-3 bg-transparent border-none rounded-control text-[13px] transition-[background-color,color,opacity,transform] duration-150 ${
+            className={`relative flex-1 flex items-center justify-center gap-1.5 h-control-height p-0 bg-transparent border-none rounded-control text-[12px] transition-[background-color,color,opacity,transform] duration-150 motion-reduce:transition-none ${
               disabled
                 ? "cursor-default opacity-35 text-text-muted"
-                : "cursor-pointer text-text-muted hover:bg-bg-hover hover:text-text active:scale-95"
+                : "cursor-pointer text-text-muted hover:bg-bg-hover hover:text-text active:scale-[0.97] motion-reduce:active:scale-100"
             }`}
           >
             {icon}
             {label}
+            {badge && (
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                aria-hidden="true"
+              />
+            )}
           </button>
         ))}
       </div>
@@ -676,7 +796,13 @@ export function AppShell() {
               </div>
             )}
             <div className="flex-1" />
-            <StatsBar showChat={showChat} sessionStats={sessionStats} contextUsage={contextUsage} />
+            <StatsBar
+              showChat={showChat}
+              sessionStats={sessionStats}
+              contextUsage={contextUsage}
+              currentProvider={currentModel?.provider}
+              statusline={statuslineVisible ? statusline : null}
+            />
             <div ref={shellMenuRef} className="relative h-full [-webkit-app-region:no-drag]">
               <button
                 ref={shellMenuButtonRef}
@@ -753,44 +879,63 @@ export function AppShell() {
                     <span className="w-4 text-center">⇩</span> {t("shell.exportSession")}
                   </button>
                   <div className="my-1 border-t border-divider" />
-                  <label className="flex w-full min-w-0 items-center gap-2 rounded-control px-2.5 py-1.5 text-[13px] text-text">
-                    <span className="w-4 text-center" aria-hidden="true">🌐</span>
-                    {/* min-w-0 + truncate：flex 子项默认不能收缩到 min-content 以下，
-                        英文 “Language” 比中文 “语言” 长得多，会把选择框顶出弹窗（真机截图）。 */}
-                    <span className="min-w-0 flex-1 truncate">{t("language.label")}</span>
-                    <span className="relative flex min-w-0 max-w-[58%] shrink items-center">
-                      {/* appearance-none：原生 select 外观随引擎差异极大（真机反馈“样式太老”），
-                          显式接管外观后三端一致，并与设计系统的圆角/边框/焦点色统一。 */}
-                      <select
-                        value={localePreference}
-                        onChange={(event) => setLocalePreference(event.target.value as LocalePreference)}
-                        aria-label={t("language.label")}
-                        className="w-full min-w-0 appearance-none truncate rounded-control border border-border bg-bg-panel py-1 pl-2 pr-7 text-[12px] text-text outline-none transition-colors hover:bg-bg-elevated focus:border-focus-ring"
-                      >
-                        <option value="system">{t("language.system")}</option>
-                        {/* 语言名一律用该语言自己的写法（endonym），不随界面语言变化 ——
-                            与 macOS/浏览器一致；新增语种只需在 lib/i18n/locales 注册，这里自动出现。 */}
-                        {SUPPORTED_LOCALES.map((locale) => (
-                          <option key={locale} value={locale}>
-                            {LOCALE_ENDONYMS[locale]}
-                          </option>
-                        ))}
-                      </select>
-                      <svg
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-2 text-text-muted"
-                        width="10"
-                        height="10"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="m6 9 6 6 6-6" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShellMenuOpen(false);
+                      setSettingsInitialTab("general");
+                      setSettingsModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[12px] text-text hover:bg-bg-hover"
+                  >
+                    <span className="w-4 flex items-center justify-center" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                       </svg>
                     </span>
+                    <span className="flex-1">{t("shell.settings")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShellMenuOpen(false);
+                      setSettingsInitialTab("about");
+                      setSettingsAutoCheck(true);
+                      setSettingsModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[12px] text-text hover:bg-bg-hover"
+                  >
+                    <span className="w-4 flex items-center justify-center" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="23 4 23 10 17 10" />
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                      </svg>
+                    </span>
+                    <span className="flex-1">{t("shell.checkForUpdates")}</span>
+                    {hasUpdateBadge && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                  <div className="my-1 border-t border-divider" />
+                  <label className="flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-[12px] text-text">
+                    <span className="w-4 text-center" aria-hidden="true">🌐</span>
+                    <span className="flex-1">{t("language.label")}</span>
+                    <select
+                      value={localePreference}
+                      onChange={(event) => setLocalePreference(event.target.value as "system" | "en" | "zh-CN")}
+                      aria-label={t("language.label")}
+                      className="max-w-28 rounded-control border border-border bg-bg-panel px-1.5 py-1 text-[11px] text-text outline-none focus:border-focus-ring"
+                    >
+                      <option value="system">{t("language.system")}</option>
+                      <option value="en">{t("language.english")}</option>
+                      <option value="zh-CN">{t("language.chineseSimplified")}</option>
+                    </select>
                   </label>
                   </div>,
                   document.body,
@@ -891,11 +1036,14 @@ export function AppShell() {
                 onSessionCreated={handleSessionCreated}
                 onSessionForked={handleSessionForked}
                 modelsRefreshKey={modelsRefreshKey}
+                followStreaming={followStreaming}
                 chatInputRef={chatInputRef}
                 onBranchDataChange={handleBranchDataChange}
                 onSystemPromptChange={handleSystemPromptChange}
                 onSessionStatsChange={handleSessionStatsChange}
                 onContextUsageChange={handleContextUsageChange}
+                onModelChange={handleModelChange}
+                onStatusline={handleStatusline}
               />
             ) : showPlaceholder ? (
               activeCwd ? (
@@ -989,6 +1137,20 @@ export function AppShell() {
         isOpen={extensionsModalOpen}
         onClose={() => setExtensionsModalOpen(false)}
         cwd={activeCwd ?? selectedSession?.cwd ?? newSessionCwd ?? undefined}
+      />
+      <SettingsModal
+        isOpen={settingsModalOpen}
+        onClose={() => setSettingsModalOpen(false)}
+        initialTab={settingsInitialTab}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        onOpenModels={() => setModelsConfigOpen(true)}
+        onOpenSkills={() => setSkillsConfigOpen(true)}
+        onOpenExtensions={() => setExtensionsModalOpen(true)}
+        canOpenSkills={Boolean(activeCwd || selectedSession?.cwd || newSessionCwd)}
+        autoCheckOnOpen={settingsAutoCheck}
+        onAutoCheckHandled={() => setSettingsAutoCheck(false)}
+        onDesktopSettingsChange={handleDesktopSettingsChange}
       />
       <SessionExportModal
         isOpen={exportModalOpen}

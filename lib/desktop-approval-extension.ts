@@ -8,23 +8,27 @@ import {
   summarizeToolCall,
   type AgentMode,
   type ToolPreset,
+  PLAN_TOOLS,
 } from "./approval-policy.ts";
+import { desktopRuntimeTools, isMcpTool } from "./desktop-runtime-tools.ts";
 
-export type AgentModeRef = { current: AgentMode; toolPreset?: ToolPreset };
+export type AgentModeRef = { current: AgentMode; toolPreset?: ToolPreset; codemodeEnabled?: boolean };
 
 export function createDesktopApprovalFactory(modeRef: AgentModeRef): ExtensionFactory {
   return (pi: ExtensionAPI) => {
-    // Pi 0.87+ 的 systemPrompt 是只读属性（不能再直接给 agent.state.systemPrompt 赋值）。
-    // 工具全关（preset=none 且不是 plan）时，改由 before_agent_start 返回空串来清空提示词
-    // （与上游 v0.14.1 同一做法）。
     pi.on("before_agent_start", () => {
-      if ((modeRef.toolPreset ?? "default") === "none" && modeRef.current !== "plan") {
-        return { systemPrompt: "" };
-      }
+      const preset = modeRef.toolPreset ?? "default";
+      pi.setActiveTools(desktopRuntimeTools(modeRef.current, preset, modeRef.codemodeEnabled ?? false, pi.getAllTools(), pi.getActiveTools()));
+      if (preset === "none" && modeRef.current !== "plan") return { systemPrompt: "" };
     });
     pi.on("tool_call", async (event, ctx) => {
-      if (!needsAskConfirm(modeRef.current, event.toolName)) return;
-      // 标题用 i18n key 约定传给界面（服务端不知道界面语言）：i18n:<key>|<参数>
+      // Native MCP can register tools asynchronously after a mode switch.
+      // Enforce the desktop policy at execution as well as declaration time.
+      if (modeRef.toolPreset === "none" && modeRef.current !== "plan") return askBlockResult();
+      if (modeRef.current === "plan" && ![...PLAN_TOOLS, "memory_recall"].includes(event.toolName)) return askBlockResult();
+      if (event.toolName === "codemode" && !modeRef.codemodeEnabled) return askBlockResult();
+      const confirmMcp = modeRef.current === "ask" && isMcpTool(event.toolName);
+      if (!confirmMcp && !needsAskConfirm(modeRef.current, event.toolName)) return;
       const ok = await ctx.ui.confirm(
         "i18n:approval.confirmToolTitle",
         summarizeToolCall(event.toolName, event.input)
