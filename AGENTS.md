@@ -3,7 +3,7 @@
 
 ## 版本号规则（2026-09-21 确立）
 
-- 格式：`0.8.8-N`（上游版本-本地序号），写在 `package.json` 的 `version`
+- 格式：`<上游版本>-N`（当前 `0.14.1-N`），写在 `package.json` 的 `version`
 - **每次功能性提交必须同步 +1**：0.8.8-1（= official-v1）→ 0.8.8-2 → …
 - 纯文档/注释提交不占号；DMG 文件名自动带版本，便于归档比对
 ## 1. 项目是什么
@@ -88,8 +88,8 @@ npx electron-builder --mac   # 出 DMG（详见 electron-builder.yml；appId 保
 
 | 线 | 版本字段 | 格式 | tag（触发 CI） | 产物 |
 |---|---|---|---|---|
-| 桌面端 | `package.json` → `version` | `0.8.8-N` | `v0.8.8-N` | DMG / ZIP / EXE / deb（`desktop-packages.yml`） |
-| TOS 包 | `tos/config.env` → `PKG_RELEASE`/`VERSION` | `0.8.8.9-M` | `tos-v0.8.8.9-M` | deb 双架构（`tos-packages.yml`）+ 商店 Agent API 提交 |
+| 桌面端 | `package.json` → `version` | `0.14.1-N` | `v0.14.1-N` | DMG / ZIP / EXE / deb（`desktop-packages.yml`） |
+| TOS 包 | `tos/config.env` → `PKG_RELEASE`/`VERSION` | `0.14.1.9-M` | `tos-v0.14.1.9-M` | deb 双架构（`tos-packages.yml`）+ 商店 Agent API 提交 |
 
 **同步规则（避免“推送被拒 / 版本撞号”）**：
 

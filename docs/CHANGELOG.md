@@ -9,6 +9,18 @@
 
 # Changelog
 
+## 2026-12-30 — 路线 B：全量合并上游 v0.14.1（0.14.1-1 / TOS 0.14.1.9-43）
+
+| 类别 | 内容 |
+|---|---|
+| 合并 | `git merge upstream/main`（fork 点 v0.8.8 → v0.14.1：76 提交 / 375 文件 / +59k 行）；27 个冲突文件已解（rerere 记录了全部解法）；`.agents/skills`、`docs/wiki`、`.zread` 等上游非产品文件按约定保留 |
+| 上游新能力 | 设置弹窗 + 检查更新、侧栏项目文件夹 / 搜索 / 排序 / 拖拽、用量与配额显示、原生 MCP + Codemode 控制、流式自动滚动开关、关闭按钮动作、右键菜单、更新安装可重试 |
+| 冲突取舍 | UI 重写件（SessionSidebar / SidebarHeader / SessionTree / AppShell / StatsBar / McpConfigModal 等）取上游新版；我们既有的 P 定制逐项补回：P1 块级折叠、P15 运行绿点轮询、P18 explorer 默认收起、IME 回车守卫、P24 网关兜底、主进程托盘/对话框 i18n |
+| 核心依赖 | 与上游 lock 对齐：全部 `@earendil-works/*` 锁 **1.1.0**（`overrides`；1.12 的 `emitBeforeAgentStart` 签名与上游代码/测试不符）；next 16.3.8 / electron 43.x / 新增 base-ui、dnd-kit |
+| 适配 | 新文件 4 处裸 `fetch("/api/...")` 补 `withBasePath`；19 个 locale 补 130 个新键（英文占位，zh-HK 用 zhCN）；`lib/custom-path-selection.ts` 随上游删除（SidebarHeader 改用原生目录选择器） |
+| 验证 | tsc 0 错；测试 880 例 875 绿 / 5 红（均既有 git 2.34 worktree env 失败）；TOS basePath 构建 + smoke（health/sessions/auth/HTML export 200）通过 |
+| 版本 | 桌面端 `0.8.8-17` → **`0.14.1-1`**；TOS `0.8.8.9-42` → **`0.14.1.9-43`**（未打 tag，待验证） |
+
 ## 2026-11-27 — 路线 A：核心依赖 0.84.3 → 1.12.0（0.8.8-17）
 
 | 类别 | 内容 |

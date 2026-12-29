@@ -1,6 +1,17 @@
 # Task state
 
-快照日期：2026-11-27 ｜ 当前版本：`package.json 0.8.8-17`（桌面端） / `tos 0.8.8.9-42`（TOS 包）｜ 分支：`custom/main`
+快照日期：2026-12-30 ｜ 当前版本：`package.json 0.14.1-1`（桌面端） / `tos 0.14.1.9-43`（TOS 包）｜ 分支：`custom/main`
+
+## 🆕 2026-12-30：路线 B — 全量合并上游 v0.14.1（0.14.1-1 / TOS 0.14.1.9-43）
+
+| 项 | 内容 |
+|---|---|
+| 合并 | `git merge upstream/main`（v0.8.8 → v0.14.1）；27 个冲突文件已解，rerere 已记录 |
+| 新能力 | 设置弹窗/检查更新、侧栏项目文件夹+搜索+排序+拖拽、用量显示、原生 MCP+Codemode、流式自动滚动开关、关闭按钮动作、右键菜单、更新安装可重试 |
+| 保留的 P 定制 | P1 块级折叠 · P15 运行绿点轮询 · P18 explorer 默认收起 · IME 回车守卫 · P24 网关兜底 · 托盘/对话框 i18n · 系统提示词面板 |
+| 核心依赖 | 全 `@earendil-works/*` 锁 **1.1.0**（overrides，对齐上游 lock）；next 16.3.8；electron 43.x |
+| 验证 | tsc 0 错；880 例 875 绿 / 5 红（既有 git 2.34 worktree env）；TOS basePath 构建 + smoke 通过 |
+| 分支 / 提交 | 分支 `upstream/v0.14.1`（merge commit `02f5fb3`），待验证后合入 `custom/main` |
 
 ## 🆕 2026-11-27：路线 A — 核心依赖 0.84.3 → 1.12.0（0.8.8-17）
 
