@@ -842,7 +842,7 @@ export function AppShell() {
                       setShellMenuOpen(false);
                       toggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
                     }}
-                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[13px] text-text hover:bg-bg-hover"
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
                   >
                     <span className="w-4 text-center">{isDark ? "☀" : "◐"}</span>
                     {isDark ? t("shell.lightAppearance") : t("shell.darkAppearance")}
@@ -852,7 +852,7 @@ export function AppShell() {
                       type="button"
                       role="menuitem"
                       onClick={() => { setShellMenuOpen(false); toggleTopPanel("system"); }}
-                      className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[13px] text-text hover:bg-bg-hover"
+                      className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
                     >
                       <span className={`w-4 text-center ${systemPrompt ? "text-accent" : "text-text-dim"}`}>⌘</span> {t("shell.systemPrompt")}
                     </button>
@@ -861,7 +861,7 @@ export function AppShell() {
                     type="button"
                     role="menuitem"
                     onClick={() => { setShellMenuOpen(false); setExtensionsModalOpen(true); }}
-                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[13px] text-text hover:bg-bg-hover"
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
                   >
                     <span className="w-4 text-center">⌘</span> {t("shell.extensionsMcp")}
                   </button>
@@ -874,7 +874,7 @@ export function AppShell() {
                       setExportSessionId(selectedSession?.id ?? null);
                       setExportModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[13px] text-text hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <span className="w-4 text-center">⇩</span> {t("shell.exportSession")}
                   </button>
@@ -930,7 +930,7 @@ export function AppShell() {
                       value={localePreference}
                       onChange={(event) => setLocalePreference(event.target.value as "system" | "en" | "zh-CN")}
                       aria-label={t("language.label")}
-                      className="max-w-28 rounded-control border border-border bg-bg-panel px-1.5 py-1 text-[11px] text-text outline-none focus:border-focus-ring"
+                      className="max-w-28 rounded-control border border-border bg-bg-panel px-1.5 py-1 text-[12px] text-text outline-none focus:border-focus-ring"
                     >
                       <option value="system">{t("language.system")}</option>
                       <option value="en">{t("language.english")}</option>
@@ -995,15 +995,15 @@ export function AppShell() {
                         </button>
                       </div>
                       {systemPrompt ? (
-                        <div className="max-h-[min(600px,75vh)] overflow-y-auto px-4 py-3 font-mono text-[13px] leading-[1.6] whitespace-pre-wrap break-words text-text-muted">
+                        <div className="max-h-[min(600px,75vh)] overflow-y-auto px-4 py-3 font-mono text-[14px] leading-[1.6] whitespace-pre-wrap break-words text-text-muted">
                           {systemPrompt}
                         </div>
                       ) : systemPrompt === "" ? (
-                        <div className="px-4 py-2.5 text-[13px] italic text-text-muted">
+                        <div className="px-4 py-2.5 text-[14px] italic text-text-muted">
                           {t("shell.systemPromptEmpty")}
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] italic text-text-muted">
+                        <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[14px] italic text-text-muted">
                           <span>{t("shell.systemPromptLoadHint")}</span>
                           {selectedSession?.id && (
                             <button
@@ -1056,7 +1056,7 @@ export function AppShell() {
                     π
                   </div>
                   <div className="text-[14px] font-medium text-text">{t("shell.openProject")}</div>
-                  <div className="mt-1 max-w-64 text-[13px] leading-[1.6] text-text-muted">
+                  <div className="mt-1 max-w-64 text-[14px] leading-[1.6] text-text-muted">
                     {t("shell.openProjectHint")}
                   </div>
                 </div>
@@ -1112,7 +1112,7 @@ export function AppShell() {
             {activeFileTab?.filePath ? (
               <FileViewer filePath={activeFileTab.filePath} cwd={activeCwd ?? undefined} />
             ) : (
-              <div className="h-full flex items-center justify-center text-text-dim text-[13px]">{t("shell.noFileOpen")}</div>
+              <div className="h-full flex items-center justify-center text-text-dim text-[14px]">{t("shell.noFileOpen")}</div>
             )}
           </div>
         </div>

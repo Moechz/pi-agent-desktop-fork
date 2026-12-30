@@ -129,7 +129,7 @@ function DiffView({ oldContent, newContent }: { oldContent: string; newContent: 
   const hasChanges = diff.some((l) => l.type !== "unchanged");
   if (!hasChanges) {
     return (
-      <div style={{ padding: "12px 16px", fontSize: 13, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+      <div style={{ padding: "12px 16px", fontSize: 14, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
         {t("file.noChanges")}
       </div>
     );
@@ -179,7 +179,7 @@ function DiffView({ oldContent, newContent }: { oldContent: string; newContent: 
   let diffIdx = 0;
 
   return (
-    <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, lineHeight: 1.6 }}>
+    <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, lineHeight: 1.6 }}>
       {segments.map((seg, si) => {
         if (seg.hidden) {
           const result = (
@@ -380,7 +380,7 @@ function ImageViewer({ filePath, cwd }: { filePath: string; cwd?: string }) {
         }}
       >
         {loadFailed ? (
-          <div style={{ color: "var(--danger)", fontSize: 13 }}>{t("file.loadImageFailed")}</div>
+          <div style={{ color: "var(--danger)", fontSize: 14 }}>{t("file.loadImageFailed")}</div>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -512,7 +512,7 @@ function AudioViewer({ filePath, cwd }: { filePath: string; cwd?: string }) {
       >
         <div style={{ width: "min(680px, 100%)" }}>
           {loadFailed && (
-            <div style={{ color: "var(--danger)", fontSize: 13, marginBottom: 12, textAlign: "center" }}>
+            <div style={{ color: "var(--danger)", fontSize: 14, marginBottom: 12, textAlign: "center" }}>
               {t("file.loadAudioFailed")}
             </div>
           )}
@@ -594,12 +594,12 @@ function PlainTextViewer({
         overflow: "auto",
         background: "var(--code-bg)",
         fontFamily: "var(--font-mono)",
-        fontSize: 13,
+        fontSize: 14,
         lineHeight: `${VIRTUAL_ROW_HEIGHT}px`,
       }}
     >
       {showLargeFileNotice && (
-        <div style={{ padding: "8px 12px", color: "var(--text-dim)", borderBottom: "1px solid var(--border)", fontSize: 13, lineHeight: 1.4 }}>
+        <div style={{ padding: "8px 12px", color: "var(--text-dim)", borderBottom: "1px solid var(--border)", fontSize: 14, lineHeight: 1.4 }}>
           {t("file.largeFileNotice")}
         </div>
       )}
@@ -809,7 +809,7 @@ function TextFileViewer({ filePath, cwd }: Props) {
 
   if (loading) {
     return (
-      <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontSize: 13 }}>
+      <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontSize: 14 }}>
         {t("common.loading")}
       </div>
     );
@@ -817,7 +817,7 @@ function TextFileViewer({ filePath, cwd }: Props) {
 
   if (error) {
     return (
-      <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)", fontSize: 13 }}>
+      <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)", fontSize: 14 }}>
         {error}
       </div>
     );
@@ -1046,7 +1046,7 @@ function TextFileViewer({ filePath, cwd }: Props) {
               background: "var(--code-bg)",
               color: "var(--text)",
               fontFamily: "var(--font-mono)",
-              fontSize: 13,
+              fontSize: 14,
               lineHeight: 1.6,
               tabSize: 2,
             }}
@@ -1088,7 +1088,7 @@ function TextFileViewer({ filePath, cwd }: Props) {
               margin: 0,
               padding: "12px 0",
               background: "var(--code-bg)",
-              fontSize: 13,
+              fontSize: 14,
               lineHeight: 1.6,
               fontFamily: "var(--font-mono)",
               minHeight: "100%",

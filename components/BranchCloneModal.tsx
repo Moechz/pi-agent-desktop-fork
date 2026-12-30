@@ -172,12 +172,12 @@ export function BranchCloneModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-4 flex flex-col gap-3.5">
           {error && (
-            <div className="p-2.5 rounded-control bg-red-500/10 border border-red-500/20 text-red-400 text-[13px]">
+            <div className="p-2.5 rounded-control bg-red-500/10 border border-red-500/20 text-red-400 text-[14px]">
               {error}
             </div>
           )}
 
-          <p className="text-[13px] text-text-muted">
+          <p className="text-[14px] text-text-muted">
             {mode === "branch" ? t("branch.description") : t("branch.cloneDescription")}
           </p>
 
@@ -204,7 +204,7 @@ export function BranchCloneModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={mode === "branch" ? "e.g. Feature Exploration" : "e.g. Refactor Fork"}
-              className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[13px] focus:outline-none focus:border-accent"
+              className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[14px] focus:outline-none focus:border-accent"
               autoFocus
             />
           </div>
@@ -221,7 +221,7 @@ export function BranchCloneModal({
                     disabled={submitting}
                     aria-pressed={workspaceMode === "directory"}
                     onClick={() => selectWorkspaceMode("directory")}
-                    className={`px-3 py-2 rounded-control border text-[13px] text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`px-3 py-2 rounded-control border text-[14px] text-left transition-colors cursor-pointer disabled:opacity-50 ${
                       workspaceMode === "directory"
                         ? "border-accent bg-accent/10 text-text"
                         : "border-border bg-bg text-text-muted hover:text-text hover:bg-bg-hover"
@@ -234,7 +234,7 @@ export function BranchCloneModal({
                     disabled={submitting}
                     aria-pressed={workspaceMode === "worktree"}
                     onClick={() => selectWorkspaceMode("worktree")}
-                    className={`px-3 py-2 rounded-control border text-[13px] text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`px-3 py-2 rounded-control border text-[14px] text-left transition-colors cursor-pointer disabled:opacity-50 ${
                       workspaceMode === "worktree"
                         ? "border-accent bg-accent/10 text-text"
                         : "border-border bg-bg text-text-muted hover:text-text hover:bg-bg-hover"
@@ -263,7 +263,7 @@ export function BranchCloneModal({
                       ? t("branch.worktreeDirectoryPlaceholder")
                       : t("branch.currentDirectoryPlaceholder")
                   }
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -276,7 +276,7 @@ export function BranchCloneModal({
                     type="text"
                     value={branchName}
                     onChange={(e) => setBranchName(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent"
+                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent"
                   />
                 </div>
               )}
@@ -288,14 +288,14 @@ export function BranchCloneModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[13px] cursor-pointer"
+              className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[14px] cursor-pointer"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[13px] disabled:opacity-50"
+              className="px-4 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[14px] disabled:opacity-50"
             >
               {submitting
                 ? t("branch.processing")

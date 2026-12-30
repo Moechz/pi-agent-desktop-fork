@@ -56,7 +56,7 @@ export function ProviderDetail({
       <Field label={t("provider.apiKey")}>
         <SecretTextInput value={provider.apiKey ?? ""} onChange={(v) => set("apiKey", v || undefined)}
           placeholder={t("modelsConfig.apiKeyPlaceholder")} mono />
-        <span style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 2 }}>
+        <span style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 2 }}>
           {t("provider.apiKeyHint")}
         </span>
       </Field>

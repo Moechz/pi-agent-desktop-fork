@@ -489,7 +489,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
             </svg>
             <span
               style={{
-                fontSize: 13, fontFamily: "var(--font-mono)", color: "var(--text-dim)",
+                fontSize: 14, fontFamily: "var(--font-mono)", color: "var(--text-dim)",
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
               }}
               title={currentCwd ?? ""}
@@ -521,11 +521,11 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     borderRadius: "var(--radius-panel)", boxShadow: "var(--shadow-popover)", padding: 4,
                   }}
                 >
-                  <div style={{ padding: "5px 8px 6px", fontSize: 13, fontWeight: 600, color: "var(--text-strong)" }}>
+                  <div style={{ padding: "5px 8px 6px", fontSize: 14, fontWeight: 600, color: "var(--text-strong)" }}>
                     {t("chatInput.addedDirectories")}
                   </div>
                   {piDirs.length === 0 && (
-                    <div style={{ padding: "6px 8px", fontSize: 13, color: "var(--text-dim)" }}>{t("chatInput.noRecentDirectories")}</div>
+                    <div style={{ padding: "6px 8px", fontSize: 14, color: "var(--text-dim)" }}>{t("chatInput.noRecentDirectories")}</div>
                   )}
                   {piDirs.map((cwd) => {
                     const active = cwd === currentCwd;
@@ -535,7 +535,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                         onClick={() => piSelect(cwd)}
                         title={cwd}
                         className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-bg-hover text-left cursor-pointer transition-colors border-none bg-transparent"
-                        style={{ borderRadius: 6, fontSize: 13, color: active ? "var(--accent)" : "var(--text)" }}
+                        style={{ borderRadius: 6, fontSize: 14, color: active ? "var(--accent)" : "var(--text)" }}
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                           <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
@@ -556,7 +556,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     onClick={() => void piUseDefault()}
                     disabled={piBusy}
                     className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-bg-hover text-left cursor-pointer transition-colors border-none bg-transparent text-text"
-                    style={{ borderRadius: 6, fontSize: 13, opacity: piBusy ? 0.6 : 1 }}
+                    style={{ borderRadius: 6, fontSize: 14, opacity: piBusy ? 0.6 : 1 }}
                   >
                     {t("chatInput.useDefaultDirectory")}
                   </button>
@@ -564,7 +564,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     onClick={() => void piPickOther()}
                     disabled={piBusy}
                     className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-bg-hover text-left cursor-pointer transition-colors border-none bg-transparent text-text"
-                    style={{ borderRadius: 6, fontSize: 13, opacity: piBusy ? 0.6 : 1 }}
+                    style={{ borderRadius: 6, fontSize: 14, opacity: piBusy ? 0.6 : 1 }}
                   >
                     {t("chatInput.chooseOtherDirectory")}
                   </button>
@@ -579,7 +579,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
           <div style={{
             marginBottom: 8, padding: "5px 10px",
             background: "var(--warning-bg)", border: "1px solid var(--warning-border)",
-            borderRadius: 6, fontSize: 13, color: "var(--warning)",
+            borderRadius: 6, fontSize: 14, color: "var(--warning)",
             display: "flex", alignItems: "center", gap: 6,
           }}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -648,7 +648,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                       style={{
                         padding: "5px 7px 3px",
                         color: "var(--text-dim)",
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 600,
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
@@ -688,7 +688,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                               textOverflow: "ellipsis",
                               whiteSpace: "nowrap",
                               fontFamily: "var(--font-mono)",
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: active ? 700 : 600,
                               color: active ? "var(--accent)" : "var(--text)",
                             }}
@@ -702,7 +702,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                               overflow: "hidden",
                               textOverflow: "ellipsis",
                               whiteSpace: "nowrap",
-                              fontSize: 13,
+                              fontSize: 14,
                               color: "var(--text-muted)",
                             }}
                           >
@@ -715,7 +715,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                                 border: "1px solid var(--border)",
                                 borderRadius: 4,
                                 padding: "1px 5px",
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: "var(--text-dim)",
                               }}
                             >
@@ -729,12 +729,12 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                 );
               })}
               {slashSkillsLoading && (
-                <div style={{ padding: "7px 9px", color: "var(--text-dim)", fontSize: 13 }}>
+                <div style={{ padding: "7px 9px", color: "var(--text-dim)", fontSize: 14 }}>
                   {t("chat.loadingSkills")}
                 </div>
               )}
               {slashSkillsError && (
-                <div style={{ padding: "7px 9px", color: "var(--danger)", fontSize: 13 }}>
+                <div style={{ padding: "7px 9px", color: "var(--danger)", fontSize: 14 }}>
                   {t("chat.skillsUnavailable")}
                 </div>
               )}
@@ -933,7 +933,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     borderRadius: "var(--radius-control)",
                     color: "var(--text-muted)",
                     cursor: isStreaming ? "not-allowed" : "pointer",
-                    fontSize: 13,
+                    fontSize: 14,
                     opacity: isStreaming ? 0.5 : 1,
                   }}
                   className={isStreaming ? "" : "hover:bg-[var(--bg-hover)] hover:text-[var(--text)] active:scale-95 transition-[background-color,color,transform] duration-150"}
@@ -976,7 +976,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                             background: isActive ? "var(--bg-selected)" : "none",
                             border: "none",
                             color: isActive ? "var(--text)" : "var(--text-muted)",
-                            cursor: "pointer", fontSize: 13, textAlign: "left",
+                            cursor: "pointer", fontSize: 14, textAlign: "left",
                             fontWeight: isActive ? 600 : 400,
                             whiteSpace: "nowrap",
                           }}
@@ -987,7 +987,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                             : <span style={{ width: 10, flexShrink: 0 }} />}
                           <span style={{ flex: 1 }}>
                             {displayLabel}
-                            {showOriginal && <span style={{ fontSize: 11, color: "var(--text-dim)", fontFamily: "var(--font-mono)", marginLeft: 5 }}>({lvl})</span>}
+                            {showOriginal && <span style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)", marginLeft: 5 }}>({lvl})</span>}
                           </span>
                           <span style={{ fontSize: 12, color: "var(--text-dim)", marginLeft: 8 }}>{desc}</span>
                         </button>
@@ -1033,7 +1033,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                     borderRadius: "var(--radius-control)",
                     color: isCompacting ? "var(--danger)" : "var(--text-muted)",
                     cursor: (isStreaming && !isCompacting) ? "not-allowed" : "pointer",
-                    fontSize: 13, opacity: (isStreaming && !isCompacting) ? 0.5 : 1,
+                    fontSize: 14, opacity: (isStreaming && !isCompacting) ? 0.5 : 1,
                     transition: "background 0.12s, color 0.12s",
                   }}
                   onMouseEnter={(e) => {

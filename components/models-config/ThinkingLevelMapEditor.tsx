@@ -49,7 +49,7 @@ export function ThinkingLevelMapEditor({
 
         const btnBase: React.CSSProperties = {
           padding: "4px 10px",
-          fontSize: 11,
+          fontSize: 12,
           border: "none",
           cursor: "pointer",
           fontWeight: 400,

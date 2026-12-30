@@ -39,7 +39,7 @@ export function CodemodeConfig() {
   };
 
   return (
-    <div className="p-4 flex flex-col gap-4 text-[13px]">
+    <div className="p-4 flex flex-col gap-4 text-[14px]">
       <section className="p-4 rounded-panel border border-border bg-bg-panel">
         <div className="flex items-center justify-between gap-4">
           <div>

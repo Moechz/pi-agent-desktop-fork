@@ -396,7 +396,7 @@ export function SettingsModal({
         className="flex-1 overflow-y-auto min-h-0"
       >
         {activeTab === "general" && (
-          <div className="p-4 flex flex-col gap-4 text-[13px]">
+          <div className="p-4 flex flex-col gap-4 text-[14px]">
             {/* Appearance & Language */}
             <section className="p-4 rounded-panel border border-border bg-bg-panel flex flex-col gap-4">
               <h4 className="font-semibold text-text">{t("settings.appearance.title")}</h4>
@@ -576,7 +576,7 @@ export function SettingsModal({
                   <span className="font-medium text-text text-[12px]">
                     {t("shell.models")}
                   </span>
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-[12px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -593,7 +593,7 @@ export function SettingsModal({
                   <span className="font-medium text-text text-[12px]">
                     {t("shell.skills")}
                   </span>
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-[12px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -609,7 +609,7 @@ export function SettingsModal({
                   <span className="font-medium text-text text-[12px]">
                     {t("shell.extensionsMcp")}
                   </span>
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-[12px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -621,7 +621,7 @@ export function SettingsModal({
         {activeTab === "agent" && (
           <div className="flex flex-col">
             <div className="px-4 pt-4">
-              <section className="p-4 rounded-panel border border-border bg-bg-panel flex flex-col gap-4 text-[13px]">
+              <section className="p-4 rounded-panel border border-border bg-bg-panel flex flex-col gap-4 text-[14px]">
                 <div>
                   <h4 className="font-semibold text-text">
                     {t("settings.agent.defaultsTitle")}
@@ -718,7 +718,7 @@ export function SettingsModal({
         )}
 
         {activeTab === "about" && (
-          <div className="p-4 flex flex-col gap-4 text-[13px]">
+          <div className="p-4 flex flex-col gap-4 text-[14px]">
             {/* App Summary Card */}
             <section className="p-4 rounded-panel border border-border bg-bg-panel flex flex-col gap-3">
               <div className="flex items-center justify-between gap-4">

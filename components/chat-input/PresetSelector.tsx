@@ -47,7 +47,7 @@ export function PresetSelector({
           borderRadius: "var(--radius-control)",
           color: "var(--text-muted)",
           cursor: isStreaming ? "not-allowed" : "pointer",
-          fontSize: 13,
+          fontSize: 14,
           opacity: isStreaming ? 0.5 : 1,
         }}
         className={isStreaming ? "" : "hover:bg-[var(--bg-hover)] hover:text-[var(--text)] active:scale-95 transition-[background-color,color,transform] duration-150"}
@@ -82,7 +82,7 @@ export function PresetSelector({
                   background: isActive ? "var(--bg-selected)" : "none",
                   border: "none",
                   color: isActive ? "var(--text)" : "var(--text-muted)",
-                  cursor: "pointer", fontSize: 13, textAlign: "left",
+                  cursor: "pointer", fontSize: 14, textAlign: "left",
                   fontWeight: isActive ? 600 : 400,
                   whiteSpace: "nowrap",
                 }}

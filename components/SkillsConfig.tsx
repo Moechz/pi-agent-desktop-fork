@@ -111,7 +111,7 @@ function SkillDetail({
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             padding: "1px 5px",
             borderRadius: 3,
             flexShrink: 0,
@@ -144,7 +144,7 @@ function SkillDetail({
           onToggle={() => onToggle(skill)}
         />
         {saveError && (
-          <span style={{ fontSize: 13, color: "var(--danger)", flexShrink: 0 }}>
+          <span style={{ fontSize: 14, color: "var(--danger)", flexShrink: 0 }}>
             {saveError}
           </span>
         )}
@@ -152,7 +152,7 @@ function SkillDetail({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
         <span
-          style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 500 }}
+          style={{ fontSize: 14, color: "var(--text-muted)", fontWeight: 500 }}
         >
           {t("provider.name")}
         </span>
@@ -169,7 +169,7 @@ function SkillDetail({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
         <span
-          style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 500 }}
+          style={{ fontSize: 14, color: "var(--text-muted)", fontWeight: 500 }}
         >
           {t("common.description")}
         </span>
@@ -294,7 +294,7 @@ function AddSkillPanel({
             style={{
               flex: 1,
               padding: "7px 10px",
-              fontSize: 13,
+              fontSize: 14,
               background: "var(--bg-panel)",
               border: "1px solid var(--border)",
               borderRadius: 6,
@@ -307,7 +307,7 @@ function AddSkillPanel({
             disabled={searching || !query.trim()}
             style={{
               padding: "7px 16px",
-              fontSize: 13,
+              fontSize: 14,
               borderRadius: 6,
               border: "none",
               background: "var(--accent)",
@@ -329,7 +329,7 @@ function AddSkillPanel({
               borderRadius: 5,
               border: "1px solid var(--border)",
               overflow: "hidden",
-              fontSize: 13,
+              fontSize: 14,
               flexShrink: 0,
             }}
           >
@@ -354,7 +354,7 @@ function AddSkillPanel({
           </div>
           <span
             style={{
-              fontSize: 13,
+              fontSize: 14,
               color: "var(--text-dim)",
               fontFamily: "var(--font-mono)",
               overflow: "hidden",
@@ -368,11 +368,11 @@ function AddSkillPanel({
 
         {/* Errors */}
         {searchError && (
-          <div style={{ fontSize: 13, color: "var(--danger)" }}>{searchError}</div>
+          <div style={{ fontSize: 14, color: "var(--danger)" }}>{searchError}</div>
         )}
         {installError && (
           <div
-            style={{ fontSize: 13, color: "var(--danger)", wordBreak: "break-word" }}
+            style={{ fontSize: 14, color: "var(--danger)", wordBreak: "break-word" }}
           >
             {installError}
           </div>
@@ -404,7 +404,7 @@ function AddSkillPanel({
                   {/* skill name prominent */}
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: 600,
                       color: "var(--text)",
                       marginBottom: 3,
@@ -432,7 +432,7 @@ function AddSkillPanel({
                     </span>
                     <span
                       style={{
-                        fontSize: 13,
+                        fontSize: 14,
                         color: "var(--text-muted)",
                         fontWeight: 500,
                       }}
@@ -445,7 +445,7 @@ function AddSkillPanel({
                         target="_blank"
                         rel="noreferrer"
                         style={{
-                          fontSize: 13,
+                          fontSize: 14,
                           color: "var(--accent)",
                           textDecoration: "none",
                         }}
@@ -463,7 +463,7 @@ function AddSkillPanel({
                   style={{
                     flexShrink: 0,
                     padding: "5px 14px",
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: 500,
                     borderRadius: 5,
                     border: "1px solid var(--border)",
@@ -494,7 +494,7 @@ function AddSkillPanel({
         !searchError &&
         !searching && (
           <div
-            style={{ fontSize: 13, color: "var(--text-dim)", lineHeight: 1.8 }}
+            style={{ fontSize: 14, color: "var(--text-dim)", lineHeight: 1.8 }}
           >
             {t("skills.searchPrefix")}{" "}
             <a
@@ -696,7 +696,7 @@ export function SkillsConfig({
                 <div
                   style={{
                     padding: "10px 8px",
-                    fontSize: 13,
+                    fontSize: 14,
                     color: "var(--text-muted)",
                   }}
                 >
@@ -738,7 +738,7 @@ export function SkillsConfig({
                         <div
                           style={{
                             padding: "4px 8px 3px",
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 600,
                             color: "var(--text-dim)",
                             textTransform: "uppercase",
@@ -797,7 +797,7 @@ export function SkillsConfig({
                               />
                               <span
                                 style={{
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   fontWeight: isSelected ? 600 : 400,
                                   color: disabled
                                     ? "var(--text-dim)"
@@ -839,7 +839,7 @@ export function SkillsConfig({
                   cursor: "pointer",
                   background: addMode ? "var(--bg-selected)" : "none",
                   color: addMode ? "var(--accent)" : "var(--text-dim)",
-                  fontSize: 13,
+                  fontSize: 14,
                 }}
                 onMouseEnter={(e) => {
                   if (!addMode)
@@ -893,7 +893,7 @@ export function SkillsConfig({
                   alignItems: "center",
                   justifyContent: "center",
                   color: "var(--text-dim)",
-                  fontSize: 13,
+                  fontSize: 14,
                 }}
               >
                 {t("skills.select")}
@@ -922,7 +922,7 @@ export function SkillsConfig({
               borderRadius: 6,
               color: "var(--text-muted)",
               cursor: "pointer",
-              fontSize: 13,
+              fontSize: 14,
             }}
           >
             {t("common.close")}

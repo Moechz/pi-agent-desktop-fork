@@ -92,7 +92,7 @@ export function AgentModeSelector({ mode, disabled, onChange }: Props) {
                   border: "none",
                   color: isActive ? "var(--text)" : "var(--text-muted)",
                   cursor: "pointer",
-                  fontSize: 13,
+                  fontSize: 14,
                   textAlign: "left",
                 }}
                 className={isActive ? "" : "hover:bg-[var(--bg-hover)]"}

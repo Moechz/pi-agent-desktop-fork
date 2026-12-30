@@ -9,7 +9,7 @@ export const inputStyle = {
   border: "1px solid var(--border)",
   borderRadius: 5,
   color: "var(--text)",
-  fontSize: 13,
+  fontSize: 14,
   outline: "none",
   width: "100%",
   boxSizing: "border-box" as const,
@@ -144,7 +144,7 @@ export function Select({ value, onChange, options, required }: { value: string; 
 
 export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, color: "var(--text-muted)" }}>
+    <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 14, color: "var(--text-muted)" }}>
       <input
         type="checkbox"
         checked={checked}

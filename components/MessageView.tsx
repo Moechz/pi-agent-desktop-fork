@@ -106,7 +106,7 @@ export const MessageView = React.memo(function MessageView({
               padding: "8px 12px",
               margin: "4px 0",
               borderRadius: 6,
-              fontSize: 13,
+              fontSize: 14,
               color: "var(--danger)",
               background: "var(--danger-bg)",
               border: "1px solid var(--danger-border)",
@@ -167,7 +167,7 @@ const CustomMessageView = React.memo(function CustomMessageView({
 
   return (
     <div className="mb-[18px] flex flex-col items-center">
-      <div className="bg-bg-elevated border border-border rounded-panel px-4 py-2 text-[13px] text-text-muted whitespace-pre-wrap max-w-[90%] shadow-sm">
+      <div className="bg-bg-elevated border border-border rounded-panel px-4 py-2 text-[14px] text-text-muted whitespace-pre-wrap max-w-[90%] shadow-sm">
         {message.customType && (
           <div className="text-[12px] font-semibold mb-2 text-text-dim uppercase tracking-wider text-center">
             {message.customType.replace(/_/g, " ")}
@@ -177,7 +177,7 @@ const CustomMessageView = React.memo(function CustomMessageView({
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         </div>
       </div>
-      {time && <span className="text-[11px] text-text-dim mt-1">{time}</span>}
+      {time && <span className="text-[12px] text-text-dim mt-1">{time}</span>}
     </div>
   );
 });
@@ -355,7 +355,7 @@ const UserMessageView = React.memo(function UserMessageView({
               )}
             </div>
           )}
-          {time && <span className="text-[11px] text-text-dim">{time}</span>}
+          {time && <span className="text-[12px] text-text-dim">{time}</span>}
       </div>
     </div>
   );
@@ -613,7 +613,7 @@ const AssistantMessageView = React.memo(function AssistantMessageView({
           </button>
         )}
         {time && !isStreaming && (
-          <span className="text-[11px] text-text-dim ml-auto">{time}</span>
+          <span className="text-[12px] text-text-dim ml-auto">{time}</span>
         )}
       </div>
     </div>
@@ -685,13 +685,13 @@ function ThinkingBlock({ block, duration }: { block: ThinkingContent; duration?:
   const [expanded, setExpanded] = useState(true);
   const panelId = useId();
   return (
-    <div className="t-acc overflow-hidden rounded-panel border border-border text-[13px]" data-open={expanded ? "true" : "false"}>
+    <div className="t-acc overflow-hidden rounded-panel border border-border text-[14px]" data-open={expanded ? "true" : "false"}>
       <button
         onClick={() => setExpanded((v) => !v)}
         aria-label={expanded ? t("message.collapseThinking") : t("message.expandThinking")}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="flex w-full cursor-pointer items-center gap-1.5 border-none bg-code-header-bg px-2.5 py-1.5 text-left text-[13px] text-text-muted"
+        className="flex w-full cursor-pointer items-center gap-1.5 border-none bg-code-header-bg px-2.5 py-1.5 text-left text-[14px] text-text-muted"
       >
         <span>{t("message.thinking")}</span>
         {duration !== undefined && (
@@ -705,7 +705,7 @@ function ThinkingBlock({ block, duration }: { block: ThinkingContent; duration?:
       </button>
       <div id={panelId} className="t-acc-panel" aria-hidden={!expanded}>
         <div className="t-acc-panel-inner">
-          <div className="border-t border-border bg-bg-panel px-2.5 py-2 text-[13px] leading-[1.6] whitespace-pre-wrap text-text-muted">
+          <div className="border-t border-border bg-bg-panel px-2.5 py-2 text-[14px] leading-[1.6] whitespace-pre-wrap text-text-muted">
             {block.thinking}
           </div>
         </div>
@@ -733,7 +733,7 @@ function ToolCallBlock({
 
   return (
     <div
-      className={`rounded-panel overflow-hidden text-[13px] border ${
+      className={`rounded-panel overflow-hidden text-[14px] border ${
         isError ? "border-danger-border bg-danger-bg" : "border-success-border bg-success-bg"
       }`}
     >
@@ -741,7 +741,7 @@ function ToolCallBlock({
       <button
         onClick={() => setExpanded((v) => !v)}
         aria-label={expanded ? t("message.collapseTool", { tool: block.toolName }) : t("message.expandTool", { tool: block.toolName })}
-        className="flex items-center gap-1.5 w-full px-2.5 py-1.5 bg-transparent border-none text-text-muted cursor-pointer text-[13px] text-left min-w-0"
+        className="flex items-center gap-1.5 w-full px-2.5 py-1.5 bg-transparent border-none text-text-muted cursor-pointer text-[14px] text-left min-w-0"
       >
         <span className={`font-mono font-semibold text-[12px] shrink-0 ${isError ? "text-danger" : "text-success"}`}>
           {block.toolName}
@@ -771,7 +771,7 @@ function ToolCallBlock({
       {/* ── Expanded: input args ── */}
       {expanded && (
         <pre
-          className={`m-0 px-2.5 py-2 text-text-muted text-[13px] leading-[1.5] overflow-auto bg-bg-subtle border-t whitespace-pre-wrap break-all ${
+          className={`m-0 px-2.5 py-2 text-text-muted text-[14px] leading-[1.5] overflow-auto bg-bg-subtle border-t whitespace-pre-wrap break-all ${
             isError ? "border-danger-border" : "border-success-border"
           }`}
         >
@@ -803,7 +803,7 @@ function PairedResult({
       }`}
     >
       <pre
-        className={`m-0 px-2.5 py-2 text-[13px] leading-[1.5] overflow-auto max-h-[400px] bg-bg whitespace-pre-wrap break-all ${
+        className={`m-0 px-2.5 py-2 text-[14px] leading-[1.5] overflow-auto max-h-[400px] bg-bg whitespace-pre-wrap break-all ${
           isError ? "text-danger" : isEmpty ? "text-text-dim italic opacity-60" : "text-text-muted normal-case opacity-100"
         }`}
       >

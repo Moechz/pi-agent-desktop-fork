@@ -148,16 +148,16 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
       {/* Status */}
       <div style={{ minHeight: 48 }}>
         {loginState.phase === "idle" && (
-          <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
             {provider.loggedIn ? "Already connected. You can re-login or disconnect." : `Connect your ${provider.name} account.`}
           </p>
         )}
         {loginState.phase === "connecting" && (
-          <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>{t("common.openingBrowser")}</p>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>{t("common.openingBrowser")}</p>
         )}
         {loginState.phase === "select" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
               {loginState.message}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -165,7 +165,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
                 <button
                   key={option.id}
                   onClick={() => submitSelection(loginState.token, option.id)}
-                  style={{ padding: "6px 9px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", cursor: "pointer", fontSize: 13, textAlign: "left" }}
+                  style={{ padding: "6px 9px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", cursor: "pointer", fontSize: 14, textAlign: "left" }}
                 >
                   {option.label}
                 </button>
@@ -175,7 +175,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
         )}
         {(loginState.phase === "auth" || loginState.phase === "prompt") && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
               {loginState.phase === "auth"
                 ? t("modelsConfig.oauthPasteHint")
                 : loginState.message}
@@ -196,12 +196,12 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") submitCode(loginState.token, inputValue); }}
                 placeholder={loginState.phase === "auth" ? "http://localhost:1455/auth/callback?code=…" : (loginState.placeholder ?? "Enter value…")}
-                style={{ flex: 1, padding: "6px 9px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", fontSize: 13, outline: "none", fontFamily: "var(--font-mono)", boxSizing: "border-box" }}
+                style={{ flex: 1, padding: "6px 9px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", fontSize: 14, outline: "none", fontFamily: "var(--font-mono)", boxSizing: "border-box" }}
               />
               <button
                 onClick={() => submitCode(loginState.token, inputValue)}
                 disabled={!inputValue.trim()}
-                style={{ padding: "6px 12px", background: inputValue.trim() ? "var(--accent)" : "var(--bg-panel)", border: "none", borderRadius: 5, color: inputValue.trim() ? "var(--accent-contrast)" : "var(--text-dim)", cursor: inputValue.trim() ? "pointer" : "not-allowed", fontSize: 13, fontWeight: 600, flexShrink: 0 }}
+                style={{ padding: "6px 12px", background: inputValue.trim() ? "var(--accent)" : "var(--bg-panel)", border: "none", borderRadius: 5, color: inputValue.trim() ? "var(--accent-contrast)" : "var(--text-dim)", cursor: inputValue.trim() ? "pointer" : "not-allowed", fontSize: 14, fontWeight: 600, flexShrink: 0 }}
               >
                 {t("common.submit")}
               </button>
@@ -210,7 +210,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
         )}
         {loginState.phase === "device_code" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)", lineHeight: 1.5 }}>
               {t("modelsConfig.oauthOpenVerificationPage")}
             </p>
             <div style={{ padding: "8px 10px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)", letterSpacing: 0 }}>
@@ -225,13 +225,13 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
           </div>
         )}
         {loginState.phase === "progress" && (
-          <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>{loginState.message}</p>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>{loginState.message}</p>
         )}
         {loginState.phase === "success" && (
-          <p style={{ margin: 0, fontSize: 13, color: "var(--success)" }}>{t("provider.connected")}</p>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--success)" }}>{t("provider.connected")}</p>
         )}
         {loginState.phase === "error" && (
-          <p style={{ margin: 0, fontSize: 13, color: "var(--danger)" }}>{loginState.message}</p>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--danger)" }}>{loginState.message}</p>
         )}
       </div>
 
@@ -240,7 +240,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
         {isWorking ? (
           <button
             onClick={() => { eventSourceRef.current?.close(); setLoginState({ phase: "idle" }); }}
-            style={{ padding: "5px 12px", background: "none", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text-muted)", cursor: "pointer", fontSize: 13 }}
+            style={{ padding: "5px 12px", background: "none", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text-muted)", cursor: "pointer", fontSize: 14 }}
           >
             {t("common.cancel")}
           </button>
@@ -248,14 +248,14 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
           <>
             <button
               onClick={handleLogin}
-              style={{ padding: "5px 14px", background: "var(--accent)", border: "none", borderRadius: 5, color: "var(--accent-contrast)", cursor: "pointer", fontSize: 13, fontWeight: 600 }}
+              style={{ padding: "5px 14px", background: "var(--accent)", border: "none", borderRadius: 5, color: "var(--accent-contrast)", cursor: "pointer", fontSize: 14, fontWeight: 600 }}
             >
               {provider.loggedIn ? t("common.relogin") : t("common.login")}
             </button>
             {provider.loggedIn && (
               <button
                 onClick={handleLogout}
-                style={{ padding: "5px 12px", background: "none", border: "1px solid var(--danger-border)", borderRadius: 5, color: "var(--danger)", cursor: "pointer", fontSize: 13 }}
+                style={{ padding: "5px 12px", background: "none", border: "1px solid var(--danger-border)", borderRadius: 5, color: "var(--danger)", cursor: "pointer", fontSize: 14 }}
               >
                 {t("common.disconnect")}
               </button>

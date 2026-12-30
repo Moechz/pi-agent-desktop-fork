@@ -269,7 +269,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-bg text-text text-[13px]">
+    <div className="flex flex-col h-full bg-bg text-text text-[14px]">
       {/* Header bar */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-bg-elevated shrink-0">
         <div>
@@ -281,7 +281,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
         {!editingServer && (
           <button
             onClick={openAddForm}
-            className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[13px]"
+            className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[14px]"
           >
             {t("mcp.addServer")}
           </button>
@@ -289,7 +289,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
       </div>
 
       {error && (
-        <div className="mx-4 mt-3 px-3 py-2 rounded-control bg-red-500/10 border border-red-500/20 text-red-400 text-[13px] flex items-center justify-between">
+        <div className="mx-4 mt-3 px-3 py-2 rounded-control bg-red-500/10 border border-red-500/20 text-red-400 text-[14px] flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="text-red-400 font-bold ml-2">
             ×
@@ -303,7 +303,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
         {editingServer ? (
           /* Add / Edit Form */
           <form onSubmit={handleSaveForm} className="flex flex-col gap-3 max-w-xl mx-auto bg-bg-panel p-4 rounded-panel border border-border">
-            <h4 className="font-semibold text-text text-[13px] border-b border-divider pb-2">
+            <h4 className="font-semibold text-text text-[14px] border-b border-divider pb-2">
               {isNew ? t("mcp.addTitle") : t("mcp.editTitle", { id: editingServer.id ?? "" })}
             </h4>
 
@@ -318,7 +318,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                   onChange={(e) => setFormId(e.target.value)}
                   disabled={!isNew}
                   placeholder={t("mcp.exampleName")}
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent disabled:opacity-50"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent disabled:opacity-50"
                   required
                 />
               </div>
@@ -331,7 +331,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder={t("mcp.exampleDisplayName")}
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[13px] focus:outline-none focus:border-accent"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[14px] focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
@@ -344,7 +344,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                 <select
                   value={formScope}
                   onChange={(e) => setFormScope(e.target.value as "global" | "project")}
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[13px] focus:outline-none focus:border-accent"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[14px] focus:outline-none focus:border-accent"
                 >
                   <option value="project">{t("scope.project")} (.pi/mcp.json)</option>
                   <option value="global">{t("scope.global")} (~/.pi/agent/mcp.json)</option>
@@ -385,7 +385,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     value={formCommand}
                     onChange={(e) => setFormCommand(e.target.value)}
                     placeholder={t("mcp.exampleCommand")}
-                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent"
+                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent"
                   />
                 </div>
                 <div>
@@ -397,7 +397,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     value={formArgs}
                     onChange={(e) => setFormArgs(e.target.value)}
                     placeholder={t("mcp.exampleArgs")}
-                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent"
+                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent"
                   />
                 </div>
                 <div>
@@ -409,7 +409,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     onChange={(e) => setFormEnv(e.target.value)}
                     rows={3}
                     placeholder="GITHUB_PERSONAL_ACCESS_TOKEN=ghp_..."
-                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[13px] focus:outline-none focus:border-accent resize-y"
+                    className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent resize-y"
                   />
                 </div>
               </>
@@ -437,7 +437,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
             {/* Test connection output in form */}
             {testResult && (
               <div
-                className={`p-2.5 rounded-control text-[13px] border ${
+                className={`p-2.5 rounded-control text-[14px] border ${
                   testResult.success
                     ? "bg-green-500/10 border-green-500/20 text-green-400"
                     : "bg-red-500/10 border-red-500/20 text-red-400"
@@ -452,7 +452,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                 type="button"
                 onClick={handleTestFormServer}
                 disabled={testingForm}
-                className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors cursor-pointer text-[13px] disabled:opacity-50"
+                className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors cursor-pointer text-[14px] disabled:opacity-50"
               >
                 {testingForm ? t("mcp.testing") : t("mcp.testConnection")}
               </button>
@@ -464,13 +464,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     setEditingServer(null);
                     setTestResult(null);
                   }}
-                  className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors cursor-pointer text-[13px]"
+                  className="px-3 py-1.5 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors cursor-pointer text-[14px]"
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[13px]"
+                  className="px-4 py-1.5 rounded-control bg-accent text-accent-contrast font-medium hover:opacity-90 transition-opacity cursor-pointer text-[14px]"
                 >
                   {t("mcp.saveServer")}
                 </button>
@@ -478,18 +478,18 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
             </div>
           </form>
         ) : loading ? (
-          <div className="flex items-center justify-center h-40 text-text-muted text-[13px]">
+          <div className="flex items-center justify-center h-40 text-text-muted text-[14px]">
             {t("mcp.loading")}
           </div>
         ) : servers.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-text-muted gap-2 border border-dashed border-border rounded-panel p-6">
             <span className="text-[14px]">{t("mcp.none")}</span>
-            <p className="text-[13px] text-text-dim text-center max-w-sm">
+            <p className="text-[14px] text-text-dim text-center max-w-sm">
               {t("mcp.noneHint")}
             </p>
             <button
               onClick={openAddForm}
-              className="mt-2 px-3 py-1.5 rounded-control bg-accent text-accent-contrast text-[13px] font-medium hover:opacity-90"
+              className="mt-2 px-3 py-1.5 rounded-control bg-accent text-accent-contrast text-[14px] font-medium hover:opacity-90"
             >
               {t("mcp.addFirst")}
             </button>
@@ -498,7 +498,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
           <div className="flex flex-col gap-3">
             {testResult && (
               <div
-                className={`p-2.5 rounded-control text-[13px] border ${
+                className={`p-2.5 rounded-control text-[14px] border ${
                   testResult.success
                     ? "bg-green-500/10 border-green-500/20 text-green-400"
                     : "bg-red-500/10 border-red-500/20 text-red-400"
@@ -523,7 +523,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                 >
                   <div className="flex flex-col gap-1 pr-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-text text-[13px]">
+                      <span className="font-semibold text-text text-[14px]">
                         {server.name || server.id}
                       </span>
                       {server.name && (
@@ -534,7 +534,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
 
                       {/* Scope Badge */}
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[11px] font-mono border uppercase tracking-wider ${
+                        className={`px-1.5 py-0.5 rounded text-[12px] font-mono border uppercase tracking-wider ${
                           server.scope === "global"
                             ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
                             : "bg-amber-500/10 text-amber-400 border-amber-500/20"
@@ -544,13 +544,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                       </span>
 
                       {/* Transport Badge */}
-                      <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-bg-elevated text-text-dim border border-border">
+                      <span className="px-1.5 py-0.5 rounded text-[12px] font-mono bg-bg-elevated text-text-dim border border-border">
                         {server.transport || "stdio"}
                       </span>
 
                       {/* Status Badge */}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border flex items-center gap-1 ${
+                        className={`px-2 py-0.5 rounded-full text-[12px] font-medium border flex items-center gap-1 ${
                           isDisabled
                             ? "bg-gray-500/10 text-gray-400 border-gray-500/20"
                             : server.status === "connected"
@@ -582,7 +582,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     </div>
 
                     {/* Command / URL details */}
-                    <div className="font-mono text-[11px] text-text-muted truncate max-w-lg mt-0.5">
+                    <div className="font-mono text-[12px] text-text-muted truncate max-w-lg mt-0.5">
                       {server.transport !== "stdio" ? (
                         <span>{server.url}</span>
                       ) : (

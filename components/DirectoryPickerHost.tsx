@@ -166,7 +166,7 @@ export function DirectoryPickerHost() {
           }}
           placeholder={t("tos.pathPlaceholder")}
           spellCheck={false}
-          className="w-full rounded-control border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text focus:border-accent focus:outline-none"
+          className="w-full rounded-control border border-border bg-bg px-2.5 py-1.5 text-[14px] text-text focus:border-accent focus:outline-none"
           style={{ fontFamily: "var(--font-mono)" }}
         />
 
@@ -196,12 +196,12 @@ export function DirectoryPickerHost() {
           }}
         >
           {loading && (
-            <div style={{ padding: "10px 12px", fontSize: 13, color: "var(--text-muted)" }}>
+            <div style={{ padding: "10px 12px", fontSize: 14, color: "var(--text-muted)" }}>
               {t("common.loading")}
             </div>
           )}
           {!loading && entries.length === 0 && (
-            <div style={{ padding: "10px 12px", fontSize: 13, color: "var(--text-dim)" }}>{t("tos.empty")}</div>
+            <div style={{ padding: "10px 12px", fontSize: 14, color: "var(--text-dim)" }}>{t("tos.empty")}</div>
           )}
           {!loading &&
             entries.map((entry) => (
@@ -209,14 +209,14 @@ export function DirectoryPickerHost() {
                 key={entry.path}
                 type="button"
                 onClick={() => navigate(entry.path)}
-                className="flex w-full items-center gap-2 border-none bg-transparent px-3 py-2 text-left text-[13px] text-text hover:bg-bg-hover"
+                className="flex w-full items-center gap-2 border-none bg-transparent px-3 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--accent)", flexShrink: 0 }}>
                   <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 0-1.69.9L9.6 8.9a2 2 0 0 1-1.69.9H4a2 2 0 0 0-2 2v6.2a2 2 0 0 0 2 2Z" />
                 </svg>
                 <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{entry.name}</span>
                 {entry.permission && (
-                  <span style={{ fontSize: 11, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
                     {entry.permission}
                   </span>
                 )}
@@ -235,13 +235,13 @@ export function DirectoryPickerHost() {
             }}
             placeholder={t("tos.newFolderName")}
             spellCheck={false}
-            className="flex-1 rounded-control border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text focus:border-accent focus:outline-none"
+            className="flex-1 rounded-control border border-border bg-bg px-2.5 py-1.5 text-[14px] text-text focus:border-accent focus:outline-none"
           />
           <button
             type="button"
             onClick={() => void createFolder()}
             disabled={creating || !newFolderName.trim()}
-            className="rounded-control border border-border bg-chrome-button-bg px-3 py-1.5 text-[13px] text-text-muted hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-control border border-border bg-chrome-button-bg px-3 py-1.5 text-[14px] text-text-muted hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t("tos.create")}
           </button>
@@ -252,20 +252,20 @@ export function DirectoryPickerHost() {
           <button
             type="button"
             onClick={() => close(null)}
-            className="rounded-control border border-border bg-transparent px-3 py-1.5 text-[13px] text-text-muted hover:text-text"
+            className="rounded-control border border-border bg-transparent px-3 py-1.5 text-[14px] text-text-muted hover:text-text"
           >
             {t("common.cancel")}
           </button>
           <button
             type="button"
             onClick={() => close(currentPath)}
-            className="rounded-control border-none bg-accent px-3 py-1.5 text-[13px] font-semibold text-white"
+            className="rounded-control border-none bg-accent px-3 py-1.5 text-[14px] font-semibold text-white"
           >
             {t("tos.selectCurrent")}
           </button>
         </div>
 
-        <div style={{ fontSize: 11, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{currentPath}</div>
+        <div style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{currentPath}</div>
       </div>
     </ModalSurface>
   );

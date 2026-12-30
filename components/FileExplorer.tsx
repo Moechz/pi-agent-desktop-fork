@@ -143,7 +143,7 @@ function TreeNode({
         </span>
         <span
           style={{
-            fontSize: 13,
+            fontSize: 14,
             color: "var(--text)",
             overflow: "hidden",
             textOverflow: "ellipsis",
