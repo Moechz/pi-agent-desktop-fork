@@ -32,7 +32,8 @@
         "maxTokensField": "max_tokens",
         "requiresReasoningContentOnAssistantMessages": true,
         "thinkingFormat": "deepseek"
-      }
+      },
+      "type": "chat"
     },
     "deepseek-v4-pro": {
       "id": "deepseek-v4-pro",
@@ -66,7 +67,8 @@
         "medium": null,
         "high": "high",
         "max": "max"
-      }
+      },
+      "type": "chat"
     }
   }
 }

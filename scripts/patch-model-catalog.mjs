@@ -7,7 +7,13 @@
  * 上游目录数据（vendor/pi-ai/deepseek-0.86.1.json）写入 pi-ai 的运行时数据文件，
  * 使内置目录与线上一致（应用侧 app/api/models/route.ts 只保留 deepseek-flash）。
  *
- * 幂等：目标已含 deepseek-flash 时不做改动 → 将来升级 pi-ai 后本脚本自动失效（可删）。
+ * 另:pi-ai 1.1.0 的 deepseek 条目没有 `"type": "chat"` 字段，而 pi-ai 的
+ * `flattenModelCatalog()` 用严格 `model.type === "chat"` 过滤（不走 getModelType 的默认值），
+ * 导致 deepseek 两个模型全被丢弃、`/api/models` 返回空、新会话报
+ * "No API key found for the selected model"（2026-12-30 真机实测）。
+ * 这里顺手把缺的 `type: "chat"` 补上（幂等）。
+ *
+ * 幂等：已是新版目录且所有模型均有 type 时不做改动。
  *
  * 用法：
  *   node scripts/patch-model-catalog.mjs                    # 打当前仓库的 node_modules
@@ -39,11 +45,25 @@ const src = JSON.parse(readFileSync(source, "utf8"));
 const group = cur["openai-completions"] ?? {};
 const want = src["openai-completions"];
 
-if (group["deepseek-flash"]) {
-  console.log("patch-model-catalog: 已是新目录（含 deepseek-flash），跳过");
+// 旧版目录（没有 deepseek-flash）→ 整组替换为 vendor 的上游新目录
+if (!group["deepseek-flash"]) {
+  cur["openai-completions"] = { ...want };
+  writeFileSync(target, `${JSON.stringify(cur, null, 2)}\n`);
+  console.log(`patch-model-catalog: 已更新 → ${Object.keys(want).join(", ")}`);
   process.exit(0);
 }
 
-cur["openai-completions"] = { ...want };
+// 新版目录但缺 type → pi-ai 的 flattenModelCatalog 用严格 === "chat" 过滤会丢弃全部 deepseek 模型
+let fixed = 0;
+for (const model of Object.values(group)) {
+  if (model && typeof model === "object" && model.type !== "chat") {
+    model.type = "chat";
+    fixed += 1;
+  }
+}
+if (fixed === 0) {
+  console.log("patch-model-catalog: 已是新目录且 type 齐全，跳过");
+  process.exit(0);
+}
 writeFileSync(target, `${JSON.stringify(cur, null, 2)}\n`);
-console.log(`patch-model-catalog: 已更新 → ${Object.keys(want).join(", ")}`);
+console.log(`patch-model-catalog: 已补 type=chat → ${fixed} 个 deepseek 模型`);
