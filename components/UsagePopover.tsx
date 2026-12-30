@@ -139,45 +139,45 @@ export function UsagePopover({
       <div className="space-y-3.5 overflow-y-auto pr-0.5 flex-1 min-h-0 text-[11px]">
         {/* Section 1: Session Token Usage */}
         <div>
-          <div className="text-[10px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
+          <div className="text-[11px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
             {t("usage.sessionTitle")}
           </div>
           {tks ? (
             <div className="grid grid-cols-2 gap-2 rounded-control border border-border bg-bg-panel/60 p-2.5">
               <div>
-                <div className="text-[10px] text-text-dim flex items-center gap-1">
+                <div className="text-[11px] text-text-dim flex items-center gap-1">
                   <span className="text-accent font-bold">↑</span>
                   <span>{t("usage.input")}</span>
                 </div>
                 <div className="font-mono text-text font-medium mt-0.5 text-[12px]">{tks.input.toLocaleString()}</div>
               </div>
               <div>
-                <div className="text-[10px] text-text-dim flex items-center gap-1">
+                <div className="text-[11px] text-text-dim flex items-center gap-1">
                   <span className="text-info font-bold">↓</span>
                   <span>{t("usage.output")}</span>
                 </div>
                 <div className="font-mono text-text font-medium mt-0.5 text-[12px]">{tks.output.toLocaleString()}</div>
               </div>
               <div>
-                <div className="text-[10px] text-text-dim flex items-center gap-1">
+                <div className="text-[11px] text-text-dim flex items-center gap-1">
                   <span className="text-success font-bold">R</span>
                   <span>{t("usage.cacheRead")}</span>
                 </div>
                 <div className="font-mono text-text font-medium mt-0.5 text-[12px]">{tks.cacheRead.toLocaleString()}</div>
               </div>
               <div>
-                <div className="text-[10px] text-text-dim flex items-center gap-1">
+                <div className="text-[11px] text-text-dim flex items-center gap-1">
                   <span className="text-warning font-bold">W</span>
                   <span>{t("usage.cacheWrite")}</span>
                 </div>
                 <div className="font-mono text-text font-medium mt-0.5 text-[12px]">{tks.cacheWrite.toLocaleString()}</div>
               </div>
               <div className="pt-2 border-t border-divider">
-                <div className="text-[10px] text-text-dim">{t("usage.cacheHitRate")}</div>
+                <div className="text-[11px] text-text-dim">{t("usage.cacheHitRate")}</div>
                 <div className="font-mono text-success font-semibold mt-0.5 text-[12px]">{hitRate}</div>
               </div>
               <div className="pt-2 border-t border-divider">
-                <div className="text-[10px] text-text-dim">{t("usage.cost")}</div>
+                <div className="text-[11px] text-text-dim">{t("usage.cost")}</div>
                 <div className="font-mono text-text font-semibold mt-0.5 text-[12px]">{costStr}</div>
               </div>
             </div>
@@ -191,9 +191,9 @@ export function UsagePopover({
         {/* Section 2: Context Window */}
         {ctxWindow > 0 && (
           <div>
-            <div className="flex items-center justify-between text-[10px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
               <span>{t("usage.contextWindow")}</span>
-              <span className="font-mono text-text-muted font-normal text-[10px]">
+              <span className="font-mono text-text-muted font-normal text-[11px]">
                 {ctxTokens.toLocaleString()} / {ctxWindow.toLocaleString()}
               </span>
             </div>
@@ -212,7 +212,7 @@ export function UsagePopover({
                   }}
                 />
               </div>
-              <div className="flex justify-between items-center text-[10px] text-text-dim font-mono">
+              <div className="flex justify-between items-center text-[11px] text-text-dim font-mono">
                 <span>{ctxPct != null ? `${ctxPct.toFixed(1)}%` : "?"}</span>
                 <span className="font-sans text-text-muted">{t("usage.autoCompact")}</span>
               </div>
@@ -222,7 +222,7 @@ export function UsagePopover({
 
         {/* Section 3: Upstream Provider Quota */}
         <div>
-          <div className="text-[10px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
+          <div className="text-[11px] font-semibold text-text-dim uppercase tracking-wider mb-1.5">
             {t("usage.upstreamTitle")}
           </div>
 
@@ -248,7 +248,7 @@ export function UsagePopover({
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-text text-[12px]">{usage.providerName}</span>
                     {usage.planType && (
-                      <span className="text-[10px] font-mono font-medium uppercase px-1.5 py-0.5 bg-accent/10 text-accent rounded-control border border-accent/20">
+                      <span className="text-[11px] font-mono font-medium uppercase px-1.5 py-0.5 bg-accent/10 text-accent rounded-control border border-accent/20">
                         {usage.planType}
                       </span>
                     )}
@@ -294,7 +294,7 @@ export function UsagePopover({
                               <span className="font-mono font-medium">
                                 {pct}%
                                 {resetStr && (
-                                  <span className="text-text-dim font-normal ml-1.5 text-[10px]">
+                                  <span className="text-text-dim font-normal ml-1.5 text-[11px]">
                                     ({t("usage.resetIn", { time: resetStr })})
                                   </span>
                                 )}
@@ -328,7 +328,7 @@ export function UsagePopover({
                           <span className="text-text-muted">{b.currency}:</span>
                           <span className="font-mono font-medium text-text">{b.total}</span>
                           {b.granted && Number(b.granted) > 0 && (
-                            <span className="text-[10px] text-text-dim">
+                            <span className="text-[11px] text-text-dim">
                               ({t("usage.gift")}: {b.granted})
                             </span>
                           )}

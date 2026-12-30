@@ -187,10 +187,10 @@ export const StatsBar = React.memo(function StatsBar({
 
         {/* Upstream Quota Mini Pill */}
         {currentUsage && currentUsage.windows && currentUsage.windows.length > 0 && (
-          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[10px] text-text-muted font-normal">
+          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[11px] text-text-muted font-normal">
             <span className="text-text font-medium">{currentUsage.providerName}</span>
             {isSubOrOAuth && (
-              <span className="text-accent font-medium text-[9px]">{t("usage.sub")}</span>
+              <span className="text-accent font-medium text-[11px]">{t("usage.sub")}</span>
             )}
             {currentUsage.windows.slice(0, 2).map((win, idx) => {
               const label =
@@ -221,10 +221,10 @@ export const StatsBar = React.memo(function StatsBar({
         )}
 
         {currentUsage && (!currentUsage.windows || currentUsage.windows.length === 0) && currentUsage.balance && currentUsage.balance.length > 0 && (
-          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[10px] text-text-muted font-normal">
+          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[11px] text-text-muted font-normal">
             <span className="text-text font-medium">{currentUsage.providerName}</span>
             {isSubOrOAuth && (
-              <span className="text-accent font-medium text-[9px]">{t("usage.sub")}</span>
+              <span className="text-accent font-medium text-[11px]">{t("usage.sub")}</span>
             )}
             <span className="text-text">{currentUsage.balance[0].currency}{currentUsage.balance[0].total}</span>
           </span>
@@ -235,10 +235,10 @@ export const StatsBar = React.memo(function StatsBar({
           (!currentUsage.balance || currentUsage.balance.length === 0) &&
           currentUsage.rawLimit?.remaining != null &&
           Number.isFinite(Number(currentUsage.rawLimit.remaining)) && (
-            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[10px] text-text-muted font-normal">
+            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[11px] text-text-muted font-normal">
               <span className="text-text font-medium">{currentUsage.providerName}</span>
               {isSubOrOAuth && (
-                <span className="text-accent font-medium text-[9px]">{t("usage.sub")}</span>
+                <span className="text-accent font-medium text-[11px]">{t("usage.sub")}</span>
               )}
               <span className="text-text">${currentUsage.rawLimit.remaining}</span>
             </span>
@@ -250,9 +250,9 @@ export const StatsBar = React.memo(function StatsBar({
           currentUsage.rawLimit?.remaining == null &&
           !currentUsage.error &&
           isSubOrOAuth && (
-            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[10px] text-text-muted font-normal">
+            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-control bg-bg-elevated border border-border text-[11px] text-text-muted font-normal">
               <span className="text-text font-medium">{currentUsage.providerName}</span>
-              <span className="text-accent font-medium text-[9px]">{t("usage.sub")}</span>
+              <span className="text-accent font-medium text-[11px]">{t("usage.sub")}</span>
             </span>
         )}
 

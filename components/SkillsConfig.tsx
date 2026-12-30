@@ -644,7 +644,7 @@ export function SkillsConfig({
         >
           <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
             <span
-              style={{ fontSize: 15, fontWeight: 700, color: "var(--text)" }}
+              style={{ fontSize: 14, fontWeight: 700, color: "var(--text)" }}
             >
               {t("skills.title")}
             </span>
@@ -669,7 +669,7 @@ export function SkillsConfig({
               border: "none",
               color: "var(--text-muted)",
               cursor: "pointer",
-              fontSize: 20,
+              fontSize: 18,
               lineHeight: 1,
               padding: "2px 6px",
             }}

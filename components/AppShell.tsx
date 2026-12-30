@@ -1047,15 +1047,15 @@ export function AppShell() {
               />
             ) : showPlaceholder ? (
               activeCwd ? (
-                <div className="h-full flex items-center justify-center text-text-muted text-[15px]">
+                <div className="h-full flex items-center justify-center text-text-muted text-[14px]">
                   {t("shell.selectSession")}
                 </div>
               ) : (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center select-none">
-                  <div className="mb-3 grid h-10 w-10 place-items-center rounded-[13px] border border-border bg-bg-elevated font-mono text-[21px] font-semibold text-text-strong shadow-input">
+                  <div className="mb-3 grid h-10 w-10 place-items-center rounded-[13px] border border-border bg-bg-elevated font-mono text-[18px] font-semibold text-text-strong shadow-input">
                     π
                   </div>
-                  <div className="text-[15px] font-medium text-text">{t("shell.openProject")}</div>
+                  <div className="text-[14px] font-medium text-text">{t("shell.openProject")}</div>
                   <div className="mt-1 max-w-64 text-[13px] leading-[1.6] text-text-muted">
                     {t("shell.openProjectHint")}
                   </div>

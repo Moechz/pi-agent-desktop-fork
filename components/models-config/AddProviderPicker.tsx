@@ -89,7 +89,7 @@ export function AddProviderPicker({
             onClick={onClose}
             aria-label={t("common.close")}
             title={t("common.close")}
-            style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: "2px 6px", flexShrink: 0 }}
+            style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 18, lineHeight: 1, padding: "2px 6px", flexShrink: 0 }}
           >
             ×
           </button>

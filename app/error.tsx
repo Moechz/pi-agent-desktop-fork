@@ -22,7 +22,7 @@ export default function Error({
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-bg p-8 text-text">
       <div className="flex w-full max-w-md flex-col gap-3 rounded-panel border border-danger-border bg-bg-elevated p-6 shadow-popover">
-        <h2 className="text-base font-semibold text-text-strong">{t("error.title")}</h2>
+        <h2 className="text-[18px] font-semibold text-text-strong">{t("error.title")}</h2>
         <p className="text-sm leading-relaxed text-text-muted">
           {t("error.description")}
         </p>

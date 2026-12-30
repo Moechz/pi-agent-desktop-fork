@@ -350,7 +350,7 @@ export function SettingsModal({
           type="button"
           onClick={onClose}
           aria-label={t("common.close")}
-          className="text-text-muted hover:text-text text-[16px] leading-none px-2 py-1 rounded-control transition-[color,background-color,transform] duration-150 hover:bg-bg-hover active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
+          className="text-text-muted hover:text-text text-[18px] leading-none px-2 py-1 rounded-control transition-[color,background-color,transform] duration-150 hover:bg-bg-hover active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
         >
           ✕
         </button>
