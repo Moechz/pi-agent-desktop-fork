@@ -6,3 +6,5 @@ build/
 dist/
 *.deb
 *.sha256
+# 构建期下载缓存（node/rg/fd 压缩包，按 sha256 校验）
+.cache/

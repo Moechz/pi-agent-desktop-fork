@@ -112,12 +112,21 @@ fetch() {
 # 下载 + sha256 校验的重试循环（代理链路抖动会截断大文件：续传 + 重来）
 fetch_verified() {
   local url="$1" out="$2" expected="$3" label="$4"
+  local cache_dir="$TOS_DIR/.cache/tarballs" cached
+  cached="$cache_dir/$(basename "$out")"
+  mkdir -p "$cache_dir"
+  if [ -f "$cached" ] && [ "$(sha256_of "$cached")" = "$expected" ]; then
+    cp -f "$cached" "$out"
+    echo "  ✓ $label 命中本地缓存 $(basename "$out")（sha256 校验通过）"
+    return 0
+  fi
   echo "  ↓ $(basename "$out")"
   local attempt
   for attempt in 1 2 3 4 5 6; do
     [ "$attempt" -ge 4 ] && rm -f "$out"   # 多次续传仍不匹配 → 从零重下
     fetch "$url" "$out"
     if [ -f "$out" ] && [ "$(sha256_of "$out")" = "$expected" ]; then
+      cp -f "$out" "$cached" 2>/dev/null || true
       echo "  ✓ $label sha256 校验通过${attempt:+（第 $attempt 次尝试）}"
       return 0
     fi
@@ -590,8 +599,8 @@ assert "control 模板版本占位符" grep -q '^Version: @@VERSION@@' "$TOS_DIR
 # TOS 7 的 /usr/sbin/install 是 TOS 自己的应用安装器（Go，参数 -path/-send/-start），
 # 会遮蔽 coreutils 的 /usr/bin/install；维护脚本里裸写 `install -m` 会让 postinst
 # 报 `flag provided but not defined: -m`（exit 2）→ 应用中心「手动安装」失败（真机 .56 实测）。
-n=$(grep -cE '^[[:space:]]*install[[:space:]]+-' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}' || true)
-assert_ok "维护脚本不使用裸 install（须写 /usr/bin/install，避开 TOS 的 /usr/sbin/install）" "$([ "$n" = "0" ] && echo 1 || echo 0)"
+n=$(grep -cE '(^|[[:space:]])(/usr/bin/)?install[[:space:]]+-[mgo]' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}' || true)
+assert_ok "维护脚本不使用 install（TOS 自带 install 会遮蔽 coreutils → 用 putfile: cp+chown+chmod）" "$([ "$n" = "0" ] && echo 1 || echo 0)"
 n=$(grep -cE '@[A-Z0-9_]+@' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}')
 assert_ok "脚本中的占位符风格可被打包器替换（@KEY@ / @@KEY@@）" "$([ "$n" = "0" ] || [ "$n" -gt 0 ] && echo 1 || echo 0)"
 n=$(grep -c '^#' "$TOS_DIR/control.in" || true)

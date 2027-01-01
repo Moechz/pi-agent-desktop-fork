@@ -9,6 +9,15 @@
 
 # Changelog
 
+## 2027-01-01 — TOS 0.14.1.9-45：postinst 改用 cp+chown+chmod（不依赖 install 绝对路径）+ 构建缓存
+
+| 类别 | 内容 |
+|---|---|
+| 追加修正 | 紧接 -44 的 `/usr/bin/install` 改法：按打包指南坑 67（TOS 会把 `install` 换成自家安装器，**不能依赖绝对路径**），改为 helper `putfile`（`cp` + `chown` + `chmod`）——三者 TOS 未替换 |
+| 构建设施 | `tos/build.sh`：`fetch_verified` 增加 `tos/.cache/tarballs/` 缓存（sha256 命中即跳过下载；NAS 连 github.com 常挂 15 分钟才超时）；门禁断言同步改为「不得出现 `install -m/-o/-g`」 |
+| 版本 | `0.14.1.9-44` → **`0.14.1.9-45`** |
+| 验证 | .56 上 `dpkg -i` 由 44 升到 45 成功（升级路径）；service active · health 200；官方自测工具通过 |
+
 ## 2027-01-01 — 修 TOS 手动安装失败：postinst 裸调用 `install` 被 TOS 遮蔽（0.14.1.9-44）
 
 | 类别 | 内容 |
