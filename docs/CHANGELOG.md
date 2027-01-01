@@ -9,6 +9,16 @@
 
 # Changelog
 
+## 2027-01-01 — 修 TOS 手动安装失败：postinst 裸调用 `install` 被 TOS 遮蔽（0.14.1.9-44）
+
+| 类别 | 内容 |
+|---|---|
+| 现象 | 在 TOS 应用中心「手动安装」0.14.1.9-43 → `installation failed`；dpkg 状态回到 `rc`，postinst 报 `flag provided but not defined: -m`（exit status 2） |
+| 根因 | **TOS 7 的 `/usr/sbin/install` 是 TOS 自己的应用安装器（Go：`-path/-send/-start`）且排在 PATH 前**，遮蔽了 coreutils 的 `/usr/bin/install`；postinst 里 5 处裸 `install -m ...` 全部打到 TOS 那个 → 首处就 `set -e` 退出（真机 .56 实测） |
+| 修法 | `tos/assets/postinst` 五处 → `/usr/bin/install -m ...`；`tos/build.sh` verify 阶段新增门禁（维护脚本禁止裸 `install`，必须 `/usr/bin/install`） |
+| 版本 | TOS `0.14.1.9-43` → **`0.14.1.9-44`**（`tos/config.env` PKG_RELEASE 43→44） |
+| 验证 | 在 .56 上 `dpkg -i` 安装成功：服务 active · health 200 · nginx 路由已注册 · BUILD-INFO 0.14.1.9-44；自测工具通过 |
+
 ## 2026-12-30 — 字号：12px 信息文字尽量抬到 14px（0.14.1-5）
 
 | 类别 | 内容 |

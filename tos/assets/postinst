@@ -77,10 +77,10 @@ case "$1" in
     #     还是 9-24 的旧文件，页面上仍是 ./piagentfortos/ 的相对链接）。
     for base in /Volume1/@apps /Volume2/@apps; do
       if [ -d "$base/$APP_ID" ] && [ -f "$APP_DIR/index.html" ]; then
-        install -m 0644 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/index.html" "$base/$APP_ID/index.html" 2>/dev/null || true
+        /usr/bin/install -m 0644 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/index.html" "$base/$APP_ID/index.html" 2>/dev/null || true
         mkdir -p "$base/$APP_ID/webui" 2>/dev/null || true
         if [ -d "$base/$APP_ID/webui" ]; then
-          install -m 0644 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/index.html" "$base/$APP_ID/webui/index.html" 2>/dev/null || true
+          /usr/bin/install -m 0644 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/index.html" "$base/$APP_ID/webui/index.html" 2>/dev/null || true
           # webui 里若有独立图标等静态资源，保持可读（与 webui.bz2 解压结果一致）
           chmod -R a+rX "$base/$APP_ID/webui" 2>/dev/null || true
         fi
@@ -89,7 +89,7 @@ case "$1" in
 
     # 4. 首装配置引导：仅在不存在时从 .example 复制（升级永不覆盖用户配置，坑 2）
     if [ ! -e "$APP_DIR/$APP_ID.env" ] && [ -e "$APP_DIR/$APP_ID.env.example" ]; then
-      install -m 0640 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/$APP_ID.env.example" "$APP_DIR/$APP_ID.env"
+      /usr/bin/install -m 0640 -o "$APP_USER" -g "$APP_USER" "$APP_DIR/$APP_ID.env.example" "$APP_DIR/$APP_ID.env"
       pkg_log postinst bootstrap "$APP_ID.env 首装"
     fi
 
@@ -139,7 +139,7 @@ case "$1" in
 
     # 7. 系统层注册：单元以 dpkg 实体文件落 /etc/systemd/system（不依赖平台拷贝），
     #    init.d/ 只放这一个主服务单元（多单元会卡死 TOS 应用中心安装流程，坑 11）。
-    install -m 0644 "$APP_DIR/init.d/$APP_ID.service" /etc/systemd/system/$APP_ID.service
+    /usr/bin/install -m 0644 "$APP_DIR/init.d/$APP_ID.service" /etc/systemd/system/$APP_ID.service
     systemctl daemon-reload
 
     # 升级路径 prerm 只停不拆 → 这里两条路径都幂等 enable（坑 3）
@@ -153,7 +153,7 @@ case "$1" in
     # 8. nginx 路由：写入 /etc/nginx/conf.d 后立即 nginx -t 校验，
     #    失败立刻回滚，绝不留下会让 nginx 无法 reload 的配置（坑 5）。
     if command -v nginx > /dev/null 2>&1 && [ -d /etc/nginx/conf.d ]; then
-      install -m 0644 "$APP_DIR/nginx/$APP_ID.conf" /etc/nginx/conf.d/$APP_ID.conf
+      /usr/bin/install -m 0644 "$APP_DIR/nginx/$APP_ID.conf" /etc/nginx/conf.d/$APP_ID.conf
       if nginx -t > /dev/null 2>&1; then
         nginx -s reload > /dev/null 2>&1 || true
         pkg_log postinst "nginx 路由已注册 /$APP_ID/"

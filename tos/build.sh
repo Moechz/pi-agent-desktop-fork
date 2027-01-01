@@ -587,6 +587,11 @@ assert "control 模板用 Recommends: git（不可用 Depends，否则真机安�
 assert_ok "control 模板未把 git 放进 Depends" "$(grep -q '^Depends: .*git' "$TOS_DIR/control.in" && echo 0 || echo 1)"
 assert "control 模板含 Maintainer" grep -q '^Maintainer: @@MAINTAINER@@' "$TOS_DIR/control.in"
 assert "control 模板版本占位符" grep -q '^Version: @@VERSION@@' "$TOS_DIR/control.in"
+# TOS 7 的 /usr/sbin/install 是 TOS 自己的应用安装器（Go，参数 -path/-send/-start），
+# 会遮蔽 coreutils 的 /usr/bin/install；维护脚本里裸写 `install -m` 会让 postinst
+# 报 `flag provided but not defined: -m`（exit 2）→ 应用中心「手动安装」失败（真机 .56 实测）。
+n=$(grep -cE '^[[:space:]]*install[[:space:]]+-' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}' || true)
+assert_ok "维护脚本不使用裸 install（须写 /usr/bin/install，避开 TOS 的 /usr/sbin/install）" "$([ "$n" = "0" ] && echo 1 || echo 0)"
 n=$(grep -cE '@[A-Z0-9_]+@' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}')
 assert_ok "脚本中的占位符风格可被打包器替换（@KEY@ / @@KEY@@）" "$([ "$n" = "0" ] || [ "$n" -gt 0 ] && echo 1 || echo 0)"
 n=$(grep -c '^#' "$TOS_DIR/control.in" || true)
