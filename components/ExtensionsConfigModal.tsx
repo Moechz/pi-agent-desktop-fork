@@ -262,7 +262,7 @@ export function ExtensionsConfigModal({
               {t.label}
               {t.count !== undefined && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[12px] ${
+                  className={`px-1.5 py-0.2 rounded-full text-[14px] ${
                     activeTab === t.id
                       ? "bg-accent/20 text-accent"
                       : "bg-bg-elevated text-text-dim"
@@ -341,14 +341,14 @@ export function ExtensionsConfigModal({
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="px-3 py-1 text-[12px] rounded-control border border-border text-text-muted"
+                      className="px-3 py-1 text-[14px] rounded-control border border-border text-text-muted"
                     >
                       {t("common.cancel")}
                     </button>
                     <button
                       type="submit"
                       disabled={adding}
-                      className="px-3 py-1 text-[12px] rounded-control bg-accent text-accent-contrast font-medium"
+                      className="px-3 py-1 text-[14px] rounded-control bg-accent text-accent-contrast font-medium"
                     >
                       {adding ? t("common.adding") : t("common.add")}
                     </button>
@@ -376,11 +376,11 @@ export function ExtensionsConfigModal({
                           <span className="font-semibold text-text text-[14px]">
                             {ext.name}
                           </span>
-                          <span className="font-mono text-[12px] text-text-dim">
+                          <span className="font-mono text-[14px] text-text-dim">
                             ({ext.id})
                           </span>
                           <span
-                            className={`px-1.5 py-0.2 rounded text-[12px] font-mono uppercase ${
+                            className={`px-1.5 py-0.2 rounded text-[14px] font-mono uppercase ${
                               ext.scope === "global"
                                 ? "bg-indigo-500/10 text-indigo-400"
                                 : "bg-amber-500/10 text-amber-400"
@@ -394,7 +394,7 @@ export function ExtensionsConfigModal({
                           </span>
                         </div>
                         {ext.path && (
-                          <span className="font-mono text-[12px] text-text-dim">
+                          <span className="font-mono text-[14px] text-text-dim">
                             {ext.path}
                           </span>
                         )}
@@ -403,7 +403,7 @@ export function ExtensionsConfigModal({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleToggleExtension(ext)}
-                          className={`px-2.5 py-1 rounded-control text-[12px] font-medium border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-control text-[14px] font-medium border cursor-pointer ${
                             ext.enabled
                               ? "bg-green-500/10 text-green-400 border-green-500/20"
                               : "bg-bg-elevated text-text-muted border-border"
@@ -415,7 +415,7 @@ export function ExtensionsConfigModal({
                         </button>
                         <button
                           onClick={() => handleRemoveExtension(ext)}
-                          className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 text-[12px] cursor-pointer"
+                          className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 text-[14px] cursor-pointer"
                         >
                           {t("common.remove")}
                         </button>
@@ -476,14 +476,14 @@ export function ExtensionsConfigModal({
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="px-3 py-1 text-[12px] rounded-control border border-border text-text-muted"
+                      className="px-3 py-1 text-[14px] rounded-control border border-border text-text-muted"
                     >
                       {t("common.cancel")}
                     </button>
                     <button
                       type="submit"
                       disabled={adding}
-                      className="px-3 py-1 text-[12px] rounded-control bg-accent text-accent-contrast font-medium"
+                      className="px-3 py-1 text-[14px] rounded-control bg-accent text-accent-contrast font-medium"
                     >
                       {adding ? t("common.adding") : t("common.add")}
                     </button>
@@ -512,7 +512,7 @@ export function ExtensionsConfigModal({
                             {skill.name}
                           </span>
                           <span
-                            className={`px-1.5 py-0.2 rounded text-[12px] font-mono uppercase ${
+                            className={`px-1.5 py-0.2 rounded text-[14px] font-mono uppercase ${
                               skill.scope === "global"
                                 ? "bg-indigo-500/10 text-indigo-400"
                                 : "bg-amber-500/10 text-amber-400"
@@ -526,12 +526,12 @@ export function ExtensionsConfigModal({
                           </span>
                         </div>
                         {skill.description && (
-                          <span className="text-[12px] text-text-muted">
+                          <span className="text-[14px] text-text-muted">
                             {skill.description}
                           </span>
                         )}
                         {skill.filePath && (
-                          <span className="font-mono text-[12px] text-text-dim">
+                          <span className="font-mono text-[14px] text-text-dim">
                             {skill.filePath}
                           </span>
                         )}
@@ -540,7 +540,7 @@ export function ExtensionsConfigModal({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleToggleSkill(skill)}
-                          className={`px-2.5 py-1 rounded-control text-[12px] font-medium border cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-control text-[14px] font-medium border cursor-pointer ${
                             !skill.disableModelInvocation
                               ? "bg-green-500/10 text-green-400 border-green-500/20"
                               : "bg-bg-elevated text-text-muted border-border"
@@ -552,7 +552,7 @@ export function ExtensionsConfigModal({
                         </button>
                         <button
                           onClick={() => handleRemoveSkill(skill)}
-                          className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 text-[12px] cursor-pointer"
+                          className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 text-[14px] cursor-pointer"
                         >
                           {t("common.remove")}
                         </button>
@@ -586,7 +586,7 @@ export function ExtensionsConfigModal({
                       }`}
                     >
                       <div className="flex items-center gap-2 font-semibold">
-                        <span className="uppercase text-[12px] px-1.5 py-0.2 rounded bg-black/20">
+                        <span className="uppercase text-[14px] px-1.5 py-0.2 rounded bg-black/20">
                           {t(
                             diag.type === "error"
                               ? "extension.diagnosticError"

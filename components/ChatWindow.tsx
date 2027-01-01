@@ -291,7 +291,7 @@ export function ChatWindow({ session, newSessionCwd, onNewSessionCwdChange, onAg
           </div>
           <button
             onClick={handleReconnect}
-            className="px-2.5 py-1 bg-danger text-accent-contrast rounded-control cursor-pointer hover:bg-danger-hover transition-colors font-medium text-[12px]"
+            className="px-2.5 py-1 bg-danger text-accent-contrast rounded-control cursor-pointer hover:bg-danger-hover transition-colors font-medium text-[14px]"
           >
             {t("chat.reconnect")}
           </button>
@@ -310,7 +310,7 @@ export function ChatWindow({ session, newSessionCwd, onNewSessionCwdChange, onAg
             </div>
             <div>
               <div className="text-[14px] font-medium text-text">{t("branch.addConversation")}</div>
-              <div className="mt-0.5 text-[12px] text-text-muted">{t("chat.dropHint")}</div>
+              <div className="mt-0.5 text-[14px] text-text-muted">{t("chat.dropHint")}</div>
             </div>
           </div>
         </div>

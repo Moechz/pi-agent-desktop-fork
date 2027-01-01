@@ -111,7 +111,7 @@ function SkillDetail({
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <span
           style={{
-            fontSize: 12,
+            fontSize: 14,
             padding: "1px 5px",
             borderRadius: 3,
             flexShrink: 0,
@@ -128,7 +128,7 @@ function SkillDetail({
         <span
           style={{
             fontFamily: "var(--font-mono)",
-            fontSize: 12,
+            fontSize: 14,
             color: "var(--text-dim)",
             flex: 1,
             overflow: "hidden",
@@ -424,7 +424,7 @@ function AddSkillPanel({
                     <span
                       style={{
                         fontFamily: "var(--font-mono)",
-                        fontSize: 12,
+                        fontSize: 14,
                         color: "var(--text-dim)",
                       }}
                     >
@@ -650,7 +650,7 @@ export function SkillsConfig({
             </span>
             <code
               style={{
-                fontSize: 12,
+                fontSize: 14,
                 color: "var(--text-muted)",
                 fontFamily: "var(--font-mono)",
                 maxWidth: 320,
@@ -706,7 +706,7 @@ export function SkillsConfig({
                 <div
                   style={{
                     padding: "10px 8px",
-                    fontSize: 12,
+                    fontSize: 14,
                     color: "var(--danger)",
                   }}
                 >
@@ -716,7 +716,7 @@ export function SkillsConfig({
                 <div
                   style={{
                     padding: "10px 8px",
-                    fontSize: 12,
+                    fontSize: 14,
                     color: "var(--text-dim)",
                   }}
                 >
@@ -738,7 +738,7 @@ export function SkillsConfig({
                         <div
                           style={{
                             padding: "4px 8px 3px",
-                            fontSize: 12,
+                            fontSize: 14,
                             fontWeight: 600,
                             color: "var(--text-dim)",
                             textTransform: "uppercase",

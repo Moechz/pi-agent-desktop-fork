@@ -103,7 +103,7 @@ export function ForkSystemPromptPanel({
       style={{ background: "var(--bg)" }}
     >
       <div className="flex items-center justify-between gap-2 border-b border-divider px-3.5 py-2">
-        <span className="text-[12px] font-medium text-text">{t("shell.systemPrompt")}</span>
+        <span className="text-[14px] font-medium text-text">{t("shell.systemPrompt")}</span>
         {/* 关闭按钮：此前只能“再点一次菜单项”才能关（用户反馈） */}
         <button
           type="button"
@@ -134,7 +134,7 @@ export function ForkSystemPromptPanel({
               type="button"
               onClick={onLoad}
               disabled={loading}
-              className="shrink-0 cursor-pointer rounded-control border border-border bg-chrome-button-bg px-2.5 py-1 text-[12px] not-italic text-text transition-colors duration-150 hover:bg-chrome-button-hover disabled:opacity-60"
+              className="shrink-0 cursor-pointer rounded-control border border-border bg-chrome-button-bg px-2.5 py-1 text-[14px] not-italic text-text transition-colors duration-150 hover:bg-chrome-button-hover disabled:opacity-60"
             >
               {t("shell.systemPromptLoad")}
             </button>

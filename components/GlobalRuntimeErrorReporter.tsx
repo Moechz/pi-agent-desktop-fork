@@ -108,11 +108,11 @@ export default function GlobalRuntimeErrorReporter() {
       role="alert"
       className="fixed bottom-4 left-1/2 z-50 flex w-max max-w-[min(90vw,36rem)] -translate-x-1/2 items-center gap-2 rounded-panel border border-danger-border bg-bg-elevated px-3 py-2 shadow-popover backdrop-blur"
     >
-      <span className="shrink-0 text-xs font-medium text-text-strong">
+      <span className="shrink-0 text-sm font-medium text-text-strong">
         {t("runtimeError.toast")}
       </span>
       {notice.reason ? (
-        <code className="min-w-0 flex-1 truncate text-xs text-text-muted" title={notice.reason}>
+        <code className="min-w-0 flex-1 truncate text-sm text-text-muted" title={notice.reason}>
           {notice.reason}
         </code>
       ) : null}

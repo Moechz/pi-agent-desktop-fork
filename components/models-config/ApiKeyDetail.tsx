@@ -71,7 +71,7 @@ export function ApiKeyDetail({ provider, onRefresh }: { provider: ApiKeyProvider
         <SectionTitle>{t("provider.apiKey")}</SectionTitle>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span style={{ width: 7, height: 7, borderRadius: "50%", background: provider.configured ? "var(--success)" : "var(--border)", display: "inline-block" }} />
-          <span style={{ fontSize: 12, color: provider.configured ? "var(--success)" : "var(--text-dim)" }}>
+          <span style={{ fontSize: 14, color: provider.configured ? "var(--success)" : "var(--text-dim)" }}>
             {provider.configured ? t("common.configured") : t("common.notConfigured")}
           </span>
         </div>

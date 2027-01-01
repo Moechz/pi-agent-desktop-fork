@@ -540,7 +540,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                           <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
                         </svg>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 14, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {cwd.split("/").filter(Boolean).slice(-2).join("/")}
                         </span>
                         {active && (
@@ -628,7 +628,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                 padding: "7px 12px",
                 borderBottom: "1px solid var(--border)",
                 color: "var(--text-dim)",
-                fontSize: 12,
+                fontSize: 14,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -648,7 +648,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                       style={{
                         padding: "5px 7px 3px",
                         color: "var(--text-dim)",
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: 600,
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
@@ -715,7 +715,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                                 border: "1px solid var(--border)",
                                 borderRadius: 4,
                                 padding: "1px 5px",
-                                fontSize: 12,
+                                fontSize: 14,
                                 color: "var(--text-dim)",
                               }}
                             >
@@ -987,9 +987,9 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                             : <span style={{ width: 10, flexShrink: 0 }} />}
                           <span style={{ flex: 1 }}>
                             {displayLabel}
-                            {showOriginal && <span style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)", marginLeft: 5 }}>({lvl})</span>}
+                            {showOriginal && <span style={{ fontSize: 14, color: "var(--text-dim)", fontFamily: "var(--font-mono)", marginLeft: 5 }}>({lvl})</span>}
                           </span>
-                          <span style={{ fontSize: 12, color: "var(--text-dim)", marginLeft: 8 }}>{desc}</span>
+                          <span style={{ fontSize: 14, color: "var(--text-dim)", marginLeft: 8 }}>{desc}</span>
                         </button>
                       );
                     })}
@@ -1013,7 +1013,7 @@ export const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput({
                   <div style={{
                     position: "absolute", bottom: "calc(100% + 6px)", right: 0,
                     background: "var(--bg)", color: "var(--danger)" /* P6b：不透明 */,
-                    fontSize: 12, padding: "4px 8px", borderRadius: "var(--radius-control)",
+                    fontSize: 14, padding: "4px 8px", borderRadius: "var(--radius-control)",
                     whiteSpace: "nowrap", pointerEvents: "none",
                     boxShadow: "var(--shadow-popover)", zIndex: 50,
                   }}>

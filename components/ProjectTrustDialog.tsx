@@ -53,7 +53,7 @@ export function ProjectTrustDialog({ payload, onChoose, onCancel }: Props) {
         </p>
         <code
           style={{
-            fontSize: 12,
+            fontSize: 14,
             color: "var(--text-dim)",
             wordBreak: "break-all",
             fontFamily: "var(--font-mono)",

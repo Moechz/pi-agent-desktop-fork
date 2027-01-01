@@ -378,12 +378,12 @@ export function ChatMinimap({ messages, streamingMessage, scrollContainer, messa
             pointerEvents: "none",
           }}
         >
-          <div style={{ fontSize: 12, color: "var(--text-dim)", lineHeight: 1.2, marginBottom: 2 }}>
+          <div style={{ fontSize: 14, color: "var(--text-dim)", lineHeight: 1.2, marginBottom: 2 }}>
             {t("minimap.you")}
           </div>
           <div
             style={{
-              fontSize: 12,
+              fontSize: 14,
               color: "var(--text)",
               lineHeight: 1.35,
               whiteSpace: "normal",
@@ -395,12 +395,12 @@ export function ChatMinimap({ messages, streamingMessage, scrollContainer, messa
           >
             {hoveredPreview.ask}
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-dim)", lineHeight: 1.2, marginTop: 4, marginBottom: 2 }}>
+          <div style={{ fontSize: 14, color: "var(--text-dim)", lineHeight: 1.2, marginTop: 4, marginBottom: 2 }}>
             {t("minimap.assistant")}
           </div>
           <div
             style={{
-              fontSize: 12,
+              fontSize: 14,
               color: "var(--text)",
               lineHeight: 1.35,
               whiteSpace: "normal",

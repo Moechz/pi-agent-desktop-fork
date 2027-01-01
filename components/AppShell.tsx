@@ -610,7 +610,7 @@ export function AppShell() {
             disabled={disabled}
             title={label}
             aria-label={label}
-            className={`relative flex-1 flex items-center justify-center gap-1.5 h-control-height p-0 bg-transparent border-none rounded-control text-[12px] transition-[background-color,color,opacity,transform] duration-150 motion-reduce:transition-none ${
+            className={`relative flex-1 flex items-center justify-center gap-1.5 h-control-height p-0 bg-transparent border-none rounded-control text-[14px] transition-[background-color,color,opacity,transform] duration-150 motion-reduce:transition-none ${
               disabled
                 ? "cursor-default opacity-35 text-text-muted"
                 : "cursor-pointer text-text-muted hover:bg-bg-hover hover:text-text active:scale-[0.97] motion-reduce:active:scale-100"
@@ -690,7 +690,7 @@ export function AppShell() {
                 </svg>
               )}
             </button>
-            <div className="hidden min-w-0 items-center gap-1.5 px-3 text-[12px] select-none md:flex">
+            <div className="hidden min-w-0 items-center gap-1.5 px-3 text-[14px] select-none md:flex">
               <span className="max-w-36 truncate font-medium text-text">{getPathName(activeCwd)}</span>
               {showChat && (
                 <>
@@ -827,7 +827,7 @@ export function AppShell() {
                       setSettingsInitialTab("general");
                       setSettingsModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[12px] text-text hover:bg-bg-hover"
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
                   >
                     <span className="w-4 flex items-center justify-center" aria-hidden="true">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -846,7 +846,7 @@ export function AppShell() {
                       setSettingsAutoCheck(true);
                       setSettingsModalOpen(true);
                     }}
-                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[12px] text-text hover:bg-bg-hover"
+                    className="flex w-full items-center gap-2 rounded-control border-none bg-transparent px-2.5 py-2 text-left text-[14px] text-text hover:bg-bg-hover"
                   >
                     <span className="w-4 flex items-center justify-center" aria-hidden="true">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -863,14 +863,14 @@ export function AppShell() {
                     )}
                   </button>
                   <div className="my-1 border-t border-divider" />
-                  <label className="flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-[12px] text-text">
+                  <label className="flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-[14px] text-text">
                     <span className="w-4 text-center" aria-hidden="true">🌐</span>
                     <span className="flex-1">{t("language.label")}</span>
                     <select
                       value={localePreference}
                       onChange={(event) => setLocalePreference(event.target.value as "system" | "en" | "zh-CN")}
                       aria-label={t("language.label")}
-                      className="max-w-28 rounded-control border border-border bg-bg-panel px-1.5 py-1 text-[12px] text-text outline-none focus:border-focus-ring"
+                      className="max-w-28 rounded-control border border-border bg-bg-panel px-1.5 py-1 text-[14px] text-text outline-none focus:border-focus-ring"
                     >
                       <option value="system">{t("language.system")}</option>
                       <option value="en">{t("language.english")}</option>

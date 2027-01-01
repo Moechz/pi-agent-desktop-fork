@@ -183,20 +183,20 @@ export function BranchCloneModal({
 
           {mode === "branch" && targetEntryId && (
             <div>
-              <label className="block text-[12px] font-medium text-text-muted mb-1">
+              <label className="block text-[14px] font-medium text-text-muted mb-1">
                 {t("branch.point")}
               </label>
               <input
                 type="text"
                 value={targetEntryId}
                 readOnly
-                className="w-full px-2.5 py-1.5 rounded-control bg-bg-panel border border-border text-text-muted font-mono text-[12px] cursor-not-allowed opacity-80"
+                className="w-full px-2.5 py-1.5 rounded-control bg-bg-panel border border-border text-text-muted font-mono text-[14px] cursor-not-allowed opacity-80"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-[12px] font-medium text-text-muted mb-1">
+            <label className="block text-[14px] font-medium text-text-muted mb-1">
               {mode === "branch" ? t("branch.name") : t("branch.cloneName")}
             </label>
             <input
@@ -212,7 +212,7 @@ export function BranchCloneModal({
           {mode === "clone" && (
             <>
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1.5">
+                <label className="block text-[14px] font-medium text-text-muted mb-1.5">
                   {t("branch.workspaceMode")}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -244,14 +244,14 @@ export function BranchCloneModal({
                   </button>
                 </div>
                 {workspaceMode === "worktree" && (
-                  <p className="mt-1.5 text-[12px] text-text-muted">
+                  <p className="mt-1.5 text-[14px] text-text-muted">
                     {t("branch.worktreeHint")}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("branch.targetDirectory")}
                 </label>
                 <input
@@ -269,7 +269,7 @@ export function BranchCloneModal({
 
               {workspaceMode === "worktree" && (
                 <div>
-                  <label className="block text-[12px] font-medium text-text-muted mb-1">
+                  <label className="block text-[14px] font-medium text-text-muted mb-1">
                     {t("branch.name")}
                   </label>
                   <input

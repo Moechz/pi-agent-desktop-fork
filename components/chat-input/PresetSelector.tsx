@@ -92,7 +92,7 @@ export function PresetSelector({
                   ? <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><polyline points="1.5 5 4 7.5 8.5 2.5" /></svg>
                   : <span style={{ width: 10, flexShrink: 0 }} />}
                 <span style={{ flex: 1 }}>{label}</span>
-                <span style={{ fontSize: 12, color: "var(--text-dim)", marginLeft: 8 }}>{desc}</span>
+                <span style={{ fontSize: 14, color: "var(--text-dim)", marginLeft: 8 }}>{desc}</span>
               </button>
             );
           })}

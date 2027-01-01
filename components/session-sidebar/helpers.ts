@@ -17,27 +17,21 @@ export function formatRelativeTime(dateStr: string, locale: string = "en", compa
   const mins = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  const rel = (value: number, unit: Intl.RelativeTimeFormatUnit, fullKey: string, compactStyle = true) => {
-    if (compact && compactStyle) {
-      try {
-        return new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-value, unit);
-      } catch {
-        /* fall through */
-      }
-    }
-    return translate(loc, fullKey as never, { count: value });
-  };
-  if (mins < 1) return compact ? rel(0, "minute", "sidebar.time.justNow", false) : translate(loc, "sidebar.time.justNow");
-  if (mins < 60) return compact
-    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-mins, "minute")
-    : translate(loc, "sidebar.time.minutesAgo", { count: mins });
-  if (hours < 24) return compact
-    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-hours, "hour")
-    : translate(loc, "sidebar.time.hoursAgo", { count: hours });
-  if (days < 7) return compact
-    ? new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-days, "day")
-    : translate(loc, "sidebar.time.daysAgo", { count: days });
-  return date.toLocaleDateString(loc, compact ? { month: "numeric", day: "numeric" } : undefined);
+  // 紧凑档（侧栏 41px 宽时间列）：中文用最短写法（3分 / 2时 / 3天 / 刚刚），
+  // 其它语种走 Intl.RelativeTimeFormat 的 narrow 形式（en: 3m ago）
+  const zh = loc === "zh-CN" || loc === "zh-HK";
+  if (compact) {
+    if (mins < 1) return zh ? "刚刚" : translate(loc, "sidebar.time.justNow");
+    if (mins < 60) return zh ? `${mins}分` : new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-mins, "minute");
+    if (hours < 24) return zh ? `${hours}时` : new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-hours, "hour");
+    if (days < 7) return zh ? `${days}天` : new Intl.RelativeTimeFormat(loc, { style: "narrow", numeric: "always" }).format(-days, "day");
+    return date.toLocaleDateString(loc, { month: "numeric", day: "numeric" });
+  }
+  if (mins < 1) return translate(loc, "sidebar.time.justNow");
+  if (mins < 60) return translate(loc, "sidebar.time.minutesAgo", { count: mins });
+  if (hours < 24) return translate(loc, "sidebar.time.hoursAgo", { count: hours });
+  if (days < 7) return translate(loc, "sidebar.time.daysAgo", { count: days });
+  return date.toLocaleDateString(loc);
 }
 
 type ElectronAPI = {

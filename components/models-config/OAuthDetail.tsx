@@ -139,7 +139,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
         <SectionTitle>{t("provider.subscription")}</SectionTitle>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <span style={{ width: 7, height: 7, borderRadius: "50%", background: provider.loggedIn ? "var(--success)" : "var(--border)", display: "inline-block" }} />
-          <span style={{ fontSize: 12, color: provider.loggedIn ? "var(--success)" : "var(--text-dim)" }}>
+          <span style={{ fontSize: 14, color: provider.loggedIn ? "var(--success)" : "var(--text-dim)" }}>
             {provider.loggedIn ? t("common.connected") : t("common.notConnected")}
           </span>
         </div>
@@ -181,7 +181,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
                 : loginState.message}
             </p>
             {loginState.phase === "auth" && (
-              <p style={{ margin: 0, fontSize: 12, color: "var(--text-dim)", lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--text-dim)", lineHeight: 1.5 }}>
                 {t("modelsConfig.oauthBrowserNotOpened")}{" "}
                 <a href={loginState.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", wordBreak: "break-all" }}>
                   {t("modelsConfig.oauthOpenLoginPage")}
@@ -216,7 +216,7 @@ export function OAuthDetail({ provider, onRefresh }: { provider: OAuthProvider; 
             <div style={{ padding: "8px 10px", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 5, color: "var(--text)", fontSize: 18, fontWeight: 700, fontFamily: "var(--font-mono)", letterSpacing: 0 }}>
               {loginState.userCode}
             </div>
-            <p style={{ margin: 0, fontSize: 12, color: "var(--text-dim)", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 14, color: "var(--text-dim)", lineHeight: 1.5 }}>
               <a href={loginState.verificationUri} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", wordBreak: "break-all" }}>
                 {loginState.verificationUri}
               </a>

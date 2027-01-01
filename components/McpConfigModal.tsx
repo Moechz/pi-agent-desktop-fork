@@ -274,7 +274,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
       <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-bg-elevated shrink-0">
         <div>
           <h3 className="font-semibold text-text text-[14px]">{t("mcp.servers")}</h3>
-          <p className="text-[12px] text-text-muted">
+          <p className="text-[14px] text-text-muted">
             {t("mcp.description")}
           </p>
         </div>
@@ -299,7 +299,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto p-4">
-        <p className="mb-4 text-[12px] leading-relaxed text-text-muted">{t("mcp.nativeHint")}</p>
+        <p className="mb-4 text-[14px] leading-relaxed text-text-muted">{t("mcp.nativeHint")}</p>
         {editingServer ? (
           /* Add / Edit Form */
           <form onSubmit={handleSaveForm} className="flex flex-col gap-3 max-w-xl mx-auto bg-bg-panel p-4 rounded-panel border border-border">
@@ -309,7 +309,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("mcp.serverId")}
                 </label>
                 <input
@@ -323,7 +323,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("mcp.displayName")}
                 </label>
                 <input
@@ -338,7 +338,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("mcp.scope")}
                 </label>
                 <select
@@ -351,13 +351,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("mcp.transport")}
                 </label>
                 <select
                   value={formTransport}
                   onChange={(e) => setFormTransport(e.target.value as "stdio" | "http" | "sse")}
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[12px] focus:outline-none focus:border-accent"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text text-[14px] focus:outline-none focus:border-accent"
                 >
                   <option value="stdio">{t("mcp.stdioTransport")}</option>
                   <option value="http">{t("mcp.httpTransport")}</option>
@@ -366,7 +366,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
               </div>
             </div>
 
-            <label className="text-[12px] text-text-muted">
+            <label className="text-[14px] text-text-muted">
               {t("mcp.exposure")}
               <select value={formExposure} onChange={(e) => setFormExposure(e.target.value as NonNullable<McpServerConfig["exposure"]>)}
                 className="block mt-1 w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text">
@@ -377,7 +377,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
             {formTransport === "stdio" ? (
               <>
                 <div>
-                  <label className="block text-[12px] font-medium text-text-muted mb-1">
+                  <label className="block text-[14px] font-medium text-text-muted mb-1">
                     {t("mcp.command")}
                   </label>
                   <input
@@ -389,7 +389,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-text-muted mb-1">
+                  <label className="block text-[14px] font-medium text-text-muted mb-1">
                     {t("mcp.arguments")}
                   </label>
                   <input
@@ -401,7 +401,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-text-muted mb-1">
+                  <label className="block text-[14px] font-medium text-text-muted mb-1">
                     {t("mcp.environment")}
                   </label>
                   <textarea
@@ -415,7 +415,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
               </>
             ) : (
               <div>
-                <label className="block text-[12px] font-medium text-text-muted mb-1">
+                <label className="block text-[14px] font-medium text-text-muted mb-1">
                   {t("mcp.endpoint")}
                 </label>
                 <input
@@ -423,9 +423,9 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                   value={formUrl}
                   onChange={(e) => setFormUrl(e.target.value)}
                   placeholder="https://mcp-server.example.com/mcp"
-                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[12px] focus:outline-none focus:border-accent"
+                  className="w-full px-2.5 py-1.5 rounded-control bg-bg border border-border text-text font-mono text-[14px] focus:outline-none focus:border-accent"
                 />
-                <label className="block mt-3 text-[12px] text-text-muted">
+                <label className="block mt-3 text-[14px] text-text-muted">
                   {t("mcp.headers")}
                   <textarea value={formHeaders} onChange={(e) => setFormHeaders(e.target.value)} rows={3}
                     placeholder={'{"Authorization": "Bearer ${TOKEN}"}'}
@@ -527,14 +527,14 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                         {server.name || server.id}
                       </span>
                       {server.name && (
-                        <span className="font-mono text-[12px] text-text-dim">
+                        <span className="font-mono text-[14px] text-text-dim">
                           ({server.id})
                         </span>
                       )}
 
                       {/* Scope Badge */}
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[12px] font-mono border uppercase tracking-wider ${
+                        className={`px-1.5 py-0.5 rounded text-[14px] font-mono border uppercase tracking-wider ${
                           server.scope === "global"
                             ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
                             : "bg-amber-500/10 text-amber-400 border-amber-500/20"
@@ -544,13 +544,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                       </span>
 
                       {/* Transport Badge */}
-                      <span className="px-1.5 py-0.5 rounded text-[12px] font-mono bg-bg-elevated text-text-dim border border-border">
+                      <span className="px-1.5 py-0.5 rounded text-[14px] font-mono bg-bg-elevated text-text-dim border border-border">
                         {server.transport || "stdio"}
                       </span>
 
                       {/* Status Badge */}
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[12px] font-medium border flex items-center gap-1 ${
+                        className={`px-2 py-0.5 rounded-full text-[14px] font-medium border flex items-center gap-1 ${
                           isDisabled
                             ? "bg-gray-500/10 text-gray-400 border-gray-500/20"
                             : server.status === "connected"
@@ -582,7 +582,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     </div>
 
                     {/* Command / URL details */}
-                    <div className="font-mono text-[12px] text-text-muted truncate max-w-lg mt-0.5">
+                    <div className="font-mono text-[14px] text-text-muted truncate max-w-lg mt-0.5">
                       {server.transport !== "stdio" ? (
                         <span>{server.url}</span>
                       ) : (
@@ -593,7 +593,7 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     </div>
 
                     {server.errorMessage && !isDisabled && (
-                      <div className="text-[12px] text-red-400 mt-1">
+                      <div className="text-[14px] text-red-400 mt-1">
                         {server.errorMessage}
                       </div>
                     )}
@@ -604,13 +604,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     <button
                       onClick={() => handleTestServer(server)}
                       disabled={isTesting || isDisabled}
-                      className="px-2.5 py-1 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[12px] disabled:opacity-40 cursor-pointer"
+                      className="px-2.5 py-1 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[14px] disabled:opacity-40 cursor-pointer"
                     >
                       {isTesting ? t("mcp.testing") : t("common.test")}
                     </button>
                     <button
                       onClick={() => handleToggle(server)}
-                      className={`px-2.5 py-1 rounded-control text-[12px] font-medium transition-colors cursor-pointer border ${
+                      className={`px-2.5 py-1 rounded-control text-[14px] font-medium transition-colors cursor-pointer border ${
                         isDisabled
                           ? "bg-accent/10 text-accent border-accent/30 hover:bg-accent/20"
                           : "bg-bg-elevated text-text-muted border-border hover:text-text"
@@ -620,13 +620,13 @@ export function McpConfigContent({ cwd }: McpConfigContentProps) {
                     </button>
                     <button
                       onClick={() => openEditForm(server)}
-                      className="px-2.5 py-1 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[12px] cursor-pointer"
+                      className="px-2.5 py-1 rounded-control border border-border text-text-muted hover:text-text hover:bg-bg-hover transition-colors text-[14px] cursor-pointer"
                     >
                       {t("common.edit")}
                     </button>
                     <button
                       onClick={() => handleDelete(server)}
-                      className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors text-[12px] cursor-pointer"
+                      className="px-2.5 py-1 rounded-control border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors text-[14px] cursor-pointer"
                     >
                       {t("common.delete")}
                     </button>

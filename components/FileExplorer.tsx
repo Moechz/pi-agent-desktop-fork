@@ -182,7 +182,7 @@ function TreeNode({
               borderRadius: "var(--radius-control)",
               color: "var(--accent)",
               cursor: "pointer",
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: 600,
               letterSpacing: 0,
               whiteSpace: "nowrap",
@@ -202,7 +202,7 @@ function TreeNode({
             <TreeNode key={child.fullPath} node={child} depth={depth + 1} cwd={cwd} onOpenFile={onOpenFile} onAtMention={onAtMention} expandedPaths={expandedPaths} onToggleExpanded={onToggleExpanded} refreshKey={refreshKey} />
           ))}
           {children.length === 0 && loaded && (
-            <div style={{ paddingLeft: 8 + (depth + 1) * 14, fontSize: 12, color: "var(--text-dim)", height: 22, display: "flex", alignItems: "center" }}>
+            <div style={{ paddingLeft: 8 + (depth + 1) * 14, fontSize: 14, color: "var(--text-dim)", height: 22, display: "flex", alignItems: "center" }}>
               {t("explorer.empty")}
             </div>
           )}
@@ -245,7 +245,7 @@ export function FileExplorer({ cwd, onOpenFile, refreshKey, onAtMention }: Props
 
   if (loading) {
     return (
-      <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--text-dim)" }}>
+      <div style={{ padding: "8px 12px", fontSize: 14, color: "var(--text-dim)" }}>
         {t("explorer.loadingFile")}
       </div>
     );
@@ -253,7 +253,7 @@ export function FileExplorer({ cwd, onOpenFile, refreshKey, onAtMention }: Props
 
   if (error) {
     return (
-      <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--danger)" }}>
+      <div style={{ padding: "8px 12px", fontSize: 14, color: "var(--danger)" }}>
         {error}
       </div>
     );
@@ -275,7 +275,7 @@ export function FileExplorer({ cwd, onOpenFile, refreshKey, onAtMention }: Props
         />
       ))}
       {roots.length === 0 && (
-        <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--text-dim)" }}>
+        <div style={{ padding: "8px 12px", fontSize: 14, color: "var(--text-dim)" }}>
           {t("explorer.fileNotFound")}
         </div>
       )}

@@ -26,10 +26,10 @@ export default function Error({
         <p className="text-sm leading-relaxed text-text-muted">
           {t("error.description")}
         </p>
-        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control border border-danger-border bg-danger-bg p-3 text-xs text-danger">
+        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control border border-danger-border bg-danger-bg p-3 text-sm text-danger">
           {error.message}
         </pre>
-        {error.digest ? <p className="text-xs text-text-dim">{t("error.digest", { digest: error.digest })}</p> : null}
+        {error.digest ? <p className="text-sm text-text-dim">{t("error.digest", { digest: error.digest })}</p> : null}
         <div className="flex justify-end">
           <button
             type="button"

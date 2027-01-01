@@ -126,7 +126,7 @@ export function DirectoryPickerHost() {
         </div>
 
         {/* 面包屑 + 上一级 */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 14 }}>
           <button
             type="button"
             onClick={() => navigate(parentTosPath(currentPath))}
@@ -173,7 +173,7 @@ export function DirectoryPickerHost() {
         {(errorMessage || readOnly) && (
           <div
             style={{
-              fontSize: 12,
+              fontSize: 14,
               padding: "6px 8px",
               borderRadius: 6,
               color: errorMessage ? "var(--danger)" : "var(--text-muted)",
@@ -216,7 +216,7 @@ export function DirectoryPickerHost() {
                 </svg>
                 <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{entry.name}</span>
                 {entry.permission && (
-                  <span style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+                  <span style={{ fontSize: 14, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
                     {entry.permission}
                   </span>
                 )}
@@ -265,7 +265,7 @@ export function DirectoryPickerHost() {
           </button>
         </div>
 
-        <div style={{ fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{currentPath}</div>
+        <div style={{ fontSize: 14, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{currentPath}</div>
       </div>
     </ModalSurface>
   );

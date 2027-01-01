@@ -91,7 +91,7 @@ export function SessionExportModal({ isOpen, onClose, sessionId }: SessionExport
                 <span className="font-semibold text-[14px] text-text">
                   {t("export.html.title")}
                 </span>
-                <span className="text-[12px] text-text-muted leading-relaxed">
+                <span className="text-[14px] text-text-muted leading-relaxed">
                   {t("export.html.desc")}
                 </span>
               </div>
@@ -117,7 +117,7 @@ export function SessionExportModal({ isOpen, onClose, sessionId }: SessionExport
                 <span className="font-semibold text-[14px] text-text">
                   {t("export.markdown.title")}
                 </span>
-                <span className="text-[12px] text-text-muted leading-relaxed">
+                <span className="text-[14px] text-text-muted leading-relaxed">
                   {t("export.markdown.desc")}
                 </span>
               </div>

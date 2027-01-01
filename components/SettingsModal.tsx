@@ -371,7 +371,7 @@ export function SettingsModal({
             aria-selected={activeTab === tab.id}
             aria-controls={`settings-panel-${tab.id}`}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-2 text-[12px] font-medium border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-2 text-[14px] font-medium border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer flex items-center gap-1.5 ${
               activeTab === tab.id
                 ? "border-accent text-accent bg-bg"
                 : "border-transparent text-text-muted hover:text-text hover:bg-bg-hover"
@@ -405,7 +405,7 @@ export function SettingsModal({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <div className="font-medium text-text">{t("settings.appearance.theme")}</div>
-                  <div className="mt-0.5 text-[12px] text-text-muted">
+                  <div className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.appearance.themeDesc")}
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export function SettingsModal({
                         });
                       }
                     }}
-                    className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer ${
+                    className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer ${
                       !isDark
                         ? "bg-accent text-accent-contrast"
                         : "text-text-muted hover:text-text"
@@ -440,7 +440,7 @@ export function SettingsModal({
                         });
                       }
                     }}
-                    className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer ${
+                    className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer ${
                       isDark
                         ? "bg-accent text-accent-contrast"
                         : "text-text-muted hover:text-text"
@@ -457,7 +457,7 @@ export function SettingsModal({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <div className="font-medium text-text">{t("language.label")}</div>
-                  <div className="mt-0.5 text-[12px] text-text-muted">
+                  <div className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.appearance.languageDesc")}
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export function SettingsModal({
                     setLocalePreference(e.target.value as "system" | "en" | "zh-CN")
                   }
                   aria-label={t("language.label")}
-                  className="min-w-36 rounded-control border border-border bg-bg-elevated px-2.5 py-1.5 text-[12px] text-text outline-none focus:border-focus-ring transition-colors duration-150 motion-reduce:transition-none"
+                  className="min-w-36 rounded-control border border-border bg-bg-elevated px-2.5 py-1.5 text-[14px] text-text outline-none focus:border-focus-ring transition-colors duration-150 motion-reduce:transition-none"
                 >
                   <option value="system">{t("language.system")}</option>
                   <option value="en">{t("language.english")}</option>
@@ -481,7 +481,7 @@ export function SettingsModal({
               <h4 className="font-semibold text-text">{t("settings.window.title")}</h4>
 
               {settingsError && (
-                <p role="alert" className="text-[12px] text-danger">
+                <p role="alert" className="text-[14px] text-danger">
                   {settingsError}
                 </p>
               )}
@@ -490,7 +490,7 @@ export function SettingsModal({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <div className="font-medium text-text">{t("settings.window.closeAction")}</div>
-                  <div className="mt-0.5 text-[12px] text-text-muted">
+                  <div className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.window.closeActionDesc")}
                   </div>
                 </div>
@@ -506,7 +506,7 @@ export function SettingsModal({
                       type="button"
                       disabled={settingsLoading || settingsSaving}
                       onClick={() => void updateAgentSetting({ closeAction: option.id })}
-                      className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
+                      className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
                         closeAction === option.id
                           ? "bg-accent text-accent-contrast"
                           : "text-text-muted hover:text-text"
@@ -526,7 +526,7 @@ export function SettingsModal({
                   <div className="font-medium text-text">
                     {t("settings.window.followStreaming")}
                   </div>
-                  <div className="mt-0.5 text-[12px] text-text-muted">
+                  <div className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.window.followStreamingDesc")}
                   </div>
                 </div>
@@ -542,7 +542,7 @@ export function SettingsModal({
                       type="button"
                       disabled={settingsLoading || settingsSaving}
                       onClick={() => void updateAgentSetting({ followStreaming: option.value })}
-                      className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
+                      className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
                         followStreaming === option.value
                           ? "bg-accent text-accent-contrast"
                           : "text-text-muted hover:text-text"
@@ -559,7 +559,7 @@ export function SettingsModal({
             <section className="p-4 rounded-panel border border-border bg-bg-panel flex flex-col gap-3">
               <div>
                 <h4 className="font-semibold text-text">{t("settings.shortcuts.title")}</h4>
-                <p className="mt-0.5 text-[12px] text-text-muted">
+                <p className="mt-0.5 text-[14px] text-text-muted">
                   {t("settings.shortcuts.desc")}
                 </p>
               </div>
@@ -573,10 +573,10 @@ export function SettingsModal({
                   }}
                   className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-left cursor-pointer"
                 >
-                  <span className="font-medium text-text text-[12px]">
+                  <span className="font-medium text-text text-[14px]">
                     {t("shell.models")}
                   </span>
-                  <span className="text-[12px] text-text-muted">
+                  <span className="text-[14px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -590,10 +590,10 @@ export function SettingsModal({
                   }}
                   className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-left cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  <span className="font-medium text-text text-[12px]">
+                  <span className="font-medium text-text text-[14px]">
                     {t("shell.skills")}
                   </span>
-                  <span className="text-[12px] text-text-muted">
+                  <span className="text-[14px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -606,10 +606,10 @@ export function SettingsModal({
                   }}
                   className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-left cursor-pointer"
                 >
-                  <span className="font-medium text-text text-[12px]">
+                  <span className="font-medium text-text text-[14px]">
                     {t("shell.extensionsMcp")}
                   </span>
-                  <span className="text-[12px] text-text-muted">
+                  <span className="text-[14px] text-text-muted">
                     {t("settings.shortcuts.open")} →
                   </span>
                 </button>
@@ -626,13 +626,13 @@ export function SettingsModal({
                   <h4 className="font-semibold text-text">
                     {t("settings.agent.defaultsTitle")}
                   </h4>
-                  <p className="mt-0.5 text-[12px] text-text-muted">
+                  <p className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.agent.defaultsDesc")}
                   </p>
                 </div>
 
                 {settingsError && (
-                  <p role="alert" className="text-[12px] text-danger">
+                  <p role="alert" className="text-[14px] text-danger">
                     {settingsError}
                   </p>
                 )}
@@ -642,7 +642,7 @@ export function SettingsModal({
                     <div className="font-medium text-text">
                       {t("settings.agent.defaultMode")}
                     </div>
-                    <div className="mt-0.5 text-[12px] text-text-muted">
+                    <div className="mt-0.5 text-[14px] text-text-muted">
                       {defaultAgentMode === "plan"
                         ? t("agentMode.plan.desc")
                         : defaultAgentMode === "ask"
@@ -657,7 +657,7 @@ export function SettingsModal({
                         type="button"
                         disabled={settingsLoading || settingsSaving}
                         onClick={() => void updateAgentSetting({ defaultAgentMode: mode })}
-                        className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
+                        className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
                           defaultAgentMode === mode
                             ? "bg-accent text-accent-contrast"
                             : "text-text-muted hover:text-text"
@@ -676,7 +676,7 @@ export function SettingsModal({
                     <div className="font-medium text-text">
                       {t("settings.agent.defaultTools")}
                     </div>
-                    <div className="mt-0.5 text-[12px] text-text-muted">
+                    <div className="mt-0.5 text-[14px] text-text-muted">
                       {defaultToolPreset === "none"
                         ? t("toolPreset.off.desc")
                         : defaultToolPreset === "default"
@@ -699,7 +699,7 @@ export function SettingsModal({
                         onClick={() =>
                           void updateAgentSetting({ defaultToolPreset: preset.id })
                         }
-                        className={`px-3 py-1 rounded-[5px] text-[12px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
+                        className={`px-3 py-1 rounded-[5px] text-[14px] font-medium transition-[background-color,color,transform] duration-150 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer disabled:opacity-50 ${
                           defaultToolPreset === preset.id
                             ? "bg-accent text-accent-contrast"
                             : "text-text-muted hover:text-text"
@@ -726,16 +726,16 @@ export function SettingsModal({
                   <h4 className="font-semibold text-text text-[14px]">
                     {t("settings.about.appName")}
                   </h4>
-                  <p className="mt-0.5 text-[12px] text-text-muted">
+                  <p className="mt-0.5 text-[14px] text-text-muted">
                     {t("settings.about.subtitle")}
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-control border border-border bg-bg-elevated font-mono text-[12px] text-text tabular-nums">
+                <span className="px-2.5 py-1 rounded-control border border-border bg-bg-elevated font-mono text-[14px] text-text tabular-nums">
                   v{appVersion}
                 </span>
               </div>
 
-              <div className="border-t border-divider pt-3 grid grid-cols-2 gap-3 text-[12px]">
+              <div className="border-t border-divider pt-3 grid grid-cols-2 gap-3 text-[14px]">
                 <div>
                   <span className="text-text-muted">{t("settings.about.version")}: </span>
                   <span className="font-mono text-text tabular-nums">v{appVersion}</span>
@@ -758,7 +758,7 @@ export function SettingsModal({
                   </h4>
                   <p
                     key={updateStatus.status}
-                    className={`mt-1 text-[12px] transition-[opacity,filter] duration-150 motion-reduce:transition-none ${
+                    className={`mt-1 text-[14px] transition-[opacity,filter] duration-150 motion-reduce:transition-none ${
                       updateStatus.status === "error"
                         ? "text-danger"
                         : updateStatus.status === "available" ||
@@ -776,7 +776,7 @@ export function SettingsModal({
                     <button
                       type="button"
                       onClick={() => void handleDownloadUpdate()}
-                      className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium text-[12px] transition-[opacity,transform] duration-150 hover:opacity-90 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
+                      className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium text-[14px] transition-[opacity,transform] duration-150 hover:opacity-90 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
                     >
                       {t("settings.about.downloadAction")}
                     </button>
@@ -786,7 +786,7 @@ export function SettingsModal({
                     <button
                       type="button"
                       onClick={() => void handleQuitAndInstall()}
-                      className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium text-[12px] transition-[opacity,transform] duration-150 hover:opacity-90 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
+                      className="px-3 py-1.5 rounded-control bg-accent text-accent-contrast font-medium text-[14px] transition-[opacity,transform] duration-150 hover:opacity-90 enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
                     >
                       {t("settings.about.restartAction")}
                     </button>
@@ -800,7 +800,7 @@ export function SettingsModal({
                       updateStatus.status === "downloaded"
                     }
                     onClick={() => void handleCheckForUpdates()}
-                    className="px-3 py-1.5 rounded-control border border-border bg-bg-elevated text-text font-medium text-[12px] transition-[background-color,border-color,transform] duration-150 hover:bg-bg-hover enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="px-3 py-1.5 rounded-control border border-border bg-bg-elevated text-text font-medium text-[14px] transition-[background-color,border-color,transform] duration-150 hover:bg-bg-hover enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {updateStatus.status === "checking"
                       ? t("settings.about.checking")
@@ -810,7 +810,7 @@ export function SettingsModal({
               </div>
 
               {updateStatus.status === "downloaded" && updateStatus.error && (
-                <p className="text-[12px] text-danger">{t("settings.about.installError")}</p>
+                <p className="text-[14px] text-danger">{t("settings.about.installError")}</p>
               )}
               {updateStatus.status === "downloading" && (
                 <div className="w-full h-1.5 rounded-full bg-bg-elevated overflow-hidden">
@@ -835,7 +835,7 @@ export function SettingsModal({
                   href={repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[12px] text-text no-underline"
+                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[14px] text-text no-underline"
                 >
                   <span>{t("settings.about.githubRepo")}</span>
                   <span className="text-text-muted">↗</span>
@@ -844,7 +844,7 @@ export function SettingsModal({
                   href={`${repoUrl}/releases`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[12px] text-text no-underline"
+                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[14px] text-text no-underline"
                 >
                   <span>{t("settings.about.releaseNotes")}</span>
                   <span className="text-text-muted">↗</span>
@@ -853,7 +853,7 @@ export function SettingsModal({
                   href={`${repoUrl}/issues`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[12px] text-text no-underline"
+                  className="flex items-center justify-between p-3 rounded-control border border-border bg-bg-elevated hover:bg-bg-hover transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 text-[14px] text-text no-underline"
                 >
                   <span>{t("settings.about.reportIssue")}</span>
                   <span className="text-text-muted">↗</span>

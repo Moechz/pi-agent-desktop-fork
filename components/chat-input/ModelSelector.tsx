@@ -116,7 +116,7 @@ export function ModelSelector({
                 {(modelsByProvider.length > 1) && (
                   <div style={{
                     padding: "6px 12px 4px",
-                    fontSize: 12, fontWeight: 600, color: "var(--text-dim)",
+                    fontSize: 14, fontWeight: 600, color: "var(--text-dim)",
                     textTransform: "uppercase", letterSpacing: "0.07em",
                     borderTop: gi > 0 ? "1px solid var(--border)" : "none",
                   }}>

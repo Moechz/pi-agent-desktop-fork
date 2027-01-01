@@ -54,10 +54,10 @@ export function InsecureContextNotice() {
       role="status"
       className="fixed bottom-4 left-1/2 z-40 flex w-max max-w-[min(92vw,46rem)] -translate-x-1/2 items-start gap-3 rounded-panel border border-warning-border bg-bg-elevated px-3 py-2 shadow-popover backdrop-blur"
     >
-      <span className="text-xs leading-relaxed text-text-muted">{t("insecureNotice.body")}</span>
+      <span className="text-sm leading-relaxed text-text-muted">{t("insecureNotice.body")}</span>
       <a
         href={httpsUrl}
-        className="shrink-0 cursor-pointer rounded-control px-1.5 py-0.5 text-xs font-medium text-text-strong underline transition-colors hover:text-text-muted"
+        className="shrink-0 cursor-pointer rounded-control px-1.5 py-0.5 text-sm font-medium text-text-strong underline transition-colors hover:text-text-muted"
       >
         {t("insecureNotice.action")}
       </a>

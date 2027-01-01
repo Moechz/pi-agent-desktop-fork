@@ -98,7 +98,7 @@ export function AgentModeSelector({ mode, disabled, onChange }: Props) {
                 className={isActive ? "" : "hover:bg-[var(--bg-hover)]"}
               >
                 <span style={{ fontWeight: isActive ? 600 : 400 }}>{m.label}</span>
-                <span style={{ fontSize: 12, color: "var(--text-dim)" }}>{m.desc}</span>
+                <span style={{ fontSize: 14, color: "var(--text-dim)" }}>{m.desc}</span>
               </button>
             );
           })}

@@ -44,7 +44,7 @@ export function CodemodeConfig() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h4 id="codemode-label" className="font-semibold text-text">{t("codemode.title")}</h4>
-            <p className="mt-1 text-text-muted text-[12px]">{t("codemode.subtitle")}</p>
+            <p className="mt-1 text-text-muted text-[14px]">{t("codemode.subtitle")}</p>
           </div>
           <button type="button" role="switch" aria-checked={enabled} aria-labelledby="codemode-label"
             aria-describedby="codemode-timing" disabled={!loaded || loading || saving} onClick={toggle}
@@ -52,7 +52,7 @@ export function CodemodeConfig() {
             {loading ? t("common.loading") : saving ? t("codemode.saving") : enabled ? t("common.enabled") : t("common.disabled")}
           </button>
         </div>
-        <p id="codemode-timing" className="mt-3 text-[12px] leading-relaxed text-text-muted">{t("codemode.timing")}</p>
+        <p id="codemode-timing" className="mt-3 text-[14px] leading-relaxed text-text-muted">{t("codemode.timing")}</p>
         {error && <p role="alert" className="mt-3 text-red-400">{error}</p>}
       </section>
       <section className="p-4 rounded-panel border border-border leading-relaxed">
