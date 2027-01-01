@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * klasör, varsayılan, yükleniyor, kaydet, ağ, bağlantı, arama, sağlayıcı,
  * API anahtarı, uzantı, proje, genel, kuyruk, menü, pencere, durum çubuğu …).
  */
-export const trTR: Record<TranslationKey, string> = {
+export const trTR: Partial<Record<TranslationKey, string>> = {
   "language.label": "Dil",
   "language.system": "Sistemi izle",
   "language.english": "English",

@@ -14,6 +14,7 @@ export interface TrayOptions {
   onCheckForUpdates?: () => void;
 }
 
+// FORK: 托盘菜单文案 i18n（上游为硬编码中文/英文）
 function buildTrayMenu(
   mainWindow: BrowserWindow,
   options: TrayOptions | undefined,

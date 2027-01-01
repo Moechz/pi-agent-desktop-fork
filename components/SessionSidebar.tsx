@@ -1,5 +1,4 @@
 "use client";
-import { withBasePath } from "../lib/base-path.ts";
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import type { SessionInfo } from "@/lib/types";
@@ -13,21 +12,7 @@ import { SortableProjects } from "./session-sidebar/SortableProjects";
 import { useSidebarPreferences } from "./session-sidebar/useSidebarPreferences";
 import { useI18n } from "./I18nProvider";
 import { apiJson } from "./apiJson";
-import { useDismissOnOutsideClick } from "@/hooks/useDismissOnOutsideClick";
-import {
-  HIDDEN_DIRS_KEY,
-  readStringList,
-  safeLocalStorage,
-  persistForgotten,
-  onDirsVisibilityChanged,
-  isDirVisible,
-} from "@/lib/added-dirs";
-
-// 组折叠状态的本地存储键（与 __piDirs 同一约定）
-const COLLAPSED_STORE_KEY = "__piCollapsedGroups";
-
-const sessionsSignature = (list: SessionInfo[]): string =>
-  list.map((s) => `${s.id}:${s.modified}:${s.name ?? ""}`).join("|");
+import { useRunningSessionIds } from "@/hooks/useRunningSessionIds";
 
 interface Props {
   selectedSessionId: string | null;
@@ -112,39 +97,9 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
   const visibleProjects = useMemo(() => searchProjects(sortedProjects, searchQuery), [sortedProjects, searchQuery]);
   const searching = !!searchQuery.trim();
   const activeProjectKey = selectedCwd ? projectKey(selectedCwd) : null;
-  // P15 运行点：轮询 /api/agent/{id} 的 running + state.isStreaming（真实状态）
-  const [runningIds, setRunningIds] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    let alive = true;
-    const tick = async () => {
-      try {
-        const r = await fetch(withBasePath("/api/sessions"));
-        if (!r.ok) return;
-        const d = (await r.json()) as { sessions?: SessionInfo[] };
-        const fresh = d.sessions ?? [];
-        if (alive && fresh.length > 0) setAllSessions((prev) => (prev.length === 0 ? fresh : prev));
-        const ids = fresh.map((item) => item.id);
-        const results = await Promise.all(
-          ids.map(async (id) => {
-            try {
-              const a = await fetch(withBasePath(`/api/agent/${encodeURIComponent(id)}`));
-              if (!a.ok) return [id, false] as const;
-              const j = (await a.json()) as { running?: boolean; state?: { isStreaming?: boolean } };
-              return [id, !!(j.running && j.state?.isStreaming)] as const;
-            } catch {
-              return [id, false] as const;
-            }
-          }),
-        );
-        if (alive) setRunningIds(new Set(results.filter(([, run]) => run).map(([id]) => id)));
-      } catch {
-        /* 轮询失败忽略 */
-      }
-    };
-    void tick();
-    const iv = setInterval(tick, 4000);
-    return () => { alive = false; clearInterval(iv); };
-  }, []);
+  // FORK(P15): 运行中绿点（轮询实现在 hooks/useRunningSessionIds.ts）
+  const sessionIdsForRunning = useMemo(() => allSessions.map((item) => item.id), [allSessions]);
+  const runningIds = useRunningSessionIds(sessionIdsForRunning);
 
   const setExpanded = useCallback((key: string, expanded: boolean) => {
     setPreferences((previous) => ({ ...previous, expanded: { ...previous.expanded, [key]: expanded } }));

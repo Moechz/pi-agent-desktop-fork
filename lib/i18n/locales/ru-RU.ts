@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * папка, по умолчанию, загрузка, сохранить, сеть, подключение, поиск, провайдер,
  * ключ API, расширение, проект, глобальный, очередь, меню, окно, строка состояния …).
  */
-export const ruRU: Record<TranslationKey, string> = {
+export const ruRU: Partial<Record<TranslationKey, string>> = {
   "language.label": "Язык",
   "language.system": "Как в системе",
   "language.english": "English",

@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * 読み込み／保存／ネットワーク／接続／検索／プロバイダー／API キー／拡張機能／
  * プロジェクト／グローバル／キュー／メニュー／ウィンドウ／ステータスバー …）。
  */
-export const jaJP: Record<TranslationKey, string> = {
+export const jaJP: Partial<Record<TranslationKey, string>> = {
   "language.label": "言語",
   "language.system": "システムに合わせる",
   "language.english": "English",

@@ -15,13 +15,13 @@ import { ExtensionsConfigModal } from "./ExtensionsConfigModal";
 import { SessionExportModal } from "./SessionExportModal";
 import { BranchCloneModal, type BranchCloneMode } from "./BranchCloneModal";
 import { DirectoryPickerHost } from "./DirectoryPickerHost";
+import { ForkSystemPromptPanel, useSystemPromptPanel } from "./ForkSystemPromptPanel";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import { useTheme } from "@/hooks/useTheme";
 import type { SessionInfo, SessionTreeNode, StatuslineResponse } from "@/lib/types";
 import type { ChatInputHandle } from "./ChatInput";
 import { usePanelLayout } from "@/hooks/usePanelLayout";
 import { useDismissOnOutsideClick } from "@/hooks/useDismissOnOutsideClick";
-import { fetchSession } from "@/hooks/agent-session/session-loader-api";
 import { useFileTabs } from "@/hooks/useFileTabs";
 import { StatsBar, type SessionStats, type ContextUsage } from "./StatsBar";
 import { useI18n } from "./I18nProvider";
@@ -120,13 +120,6 @@ export function AppShell() {
     branchLeafChangeFnRef.current?.(leafId);
   }, []);
 
-  const [systemPrompt, setSystemPrompt] = useState<string | null>(null);
-  const [loadingSystemPrompt, setLoadingSystemPrompt] = useState(false);
-
-  const handleSystemPromptChange = useCallback((prompt: string | null) => {
-    setSystemPrompt(prompt);
-  }, []);
-
   const [sessionStats, setSessionStats] = useState<SessionStats | null>(null);
   const [currentModel, setCurrentModel] = useState<{ provider: string; modelId: string } | null>(null);
   const [contextUsage, setContextUsage] = useState<ContextUsage | null>(null);
@@ -173,6 +166,13 @@ export function AppShell() {
   const [activeTopPanel, setActiveTopPanel] = useState<"branches" | "system" | null>(null);
   const [topPanelPos, setTopPanelPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const topPanelRef = useRef<HTMLDivElement>(null);
+  // FORK: 系统提示词面板（实现见 ForkSystemPromptPanel.tsx；上游文件只留这一处接线）
+  const { systemPrompt, setSystemPrompt, loading: loadingSystemPrompt, load: loadSystemPrompt } =
+    useSystemPromptPanel(activeTopPanel === "system", selectedSession?.id);
+  const handleSystemPromptChange = useCallback(
+    (prompt: string | null) => setSystemPrompt(prompt),
+    [setSystemPrompt]
+  );
 
   const toggleTopPanel = useCallback((panel: "branches" | "system") => {
     setActiveTopPanel((cur) => (cur === panel ? null : panel));
@@ -187,66 +187,6 @@ export function AppShell() {
     setActiveTopPanel(null);
   });
 
-  // ① 打开「系统提示词」面板时**按需拉一次**：`?includeState` 走 peekState()，
-  //    不会重置服务端 10 分钟空闲回收计时（无副作用）。
-  //    背景：提示词是 pi 运行时拼装的、**不落盘**，原先只在「每轮跑完」或「打开时恰好在跑」才有内容，
-  //    因此打开一个空闲的历史会话时常看到空白（用户反馈“看不见系统提示词”）。
-  useEffect(() => {
-    if (activeTopPanel !== "system") return;
-    if (systemPrompt !== null) return; // 已有内容（跑完推送过来的）不重复拉
-    const sid = selectedSession?.id;
-    if (!sid) return;
-    let alive = true;
-    void (async () => {
-      try {
-        const data = (await fetchSession(sid, true)) as
-          | { agentState?: { running?: boolean; state?: { systemPrompt?: string } } }
-          | null;
-        const prompt = data?.agentState?.state?.systemPrompt;
-        if (alive && typeof prompt === "string") setSystemPrompt(prompt);
-      } catch {
-        /* 忽略：保持“发送消息后将加载”的提示文案 */
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [activeTopPanel, systemPrompt, selectedSession?.id]);
-
-  /**
-   * ② 冷会话「载入系统提示词」：显式唤醒服务端 agent（它会读 AGENTS.md 并拼装 prompt）。
-   *
-   * 为什么必须有副作用提示：空闲会话的提示词**根本不存在**（不落盘），只能让服务端起一个
-   * agent 实例才能看到。代价：该会话会常驻到空闲回收；未信任的项目会返回 409
-   * （此处只回落到提示文案 —— 正常发消息时应用本就会弹信任确认）。
-   */
-  const loadSystemPrompt = useCallback(async () => {
-    const sid = selectedSession?.id;
-    if (!sid) return;
-    setLoadingSystemPrompt(true);
-    try {
-      const res = await fetch(withBasePath(`/api/agent/${encodeURIComponent(sid)}`), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "get_state" }),
-      });
-      if (!res.ok) {
-        if (res.status === 409) {
-          console.warn("[system-prompt] 该会话需要项目信任确认（409）；先发送一条消息即可触发确认流程");
-        }
-        return;
-      }
-      const data = (await fetchSession(sid, true)) as
-        | { agentState?: { state?: { systemPrompt?: string } } }
-        | null;
-      const prompt = data?.agentState?.state?.systemPrompt;
-      if (typeof prompt === "string") setSystemPrompt(prompt);
-    } catch (error) {
-      console.warn("[system-prompt] 载入失败", error);
-    } finally {
-      setLoadingSystemPrompt(false);
-    }
-  }, [selectedSession?.id]);
 
   useDismissOnOutsideClick([shellMenuRef, shellMenuPanelRef], shellMenuOpen, (reason) => {
     setShellMenuOpen(false);
@@ -971,53 +911,15 @@ export function AppShell() {
                     width: topPanelPos.width,
                   }}
                 >
+                  {/* FORK: 系统提示词面板（实现见 ForkSystemPromptPanel.tsx） */}
                   {activeTopPanel === "system" && (
-                    <div
-                      className="t-dropdown is-open overflow-hidden rounded-panel border border-border shadow-popover"
-                      data-origin="top-center"
-                      /* 底色显式内联：不依赖 --material-popover（本仓库多处同样兜底，如 ModelSelector / BranchNavigator） */
-                      style={{ background: "var(--bg)" }}
-                    >
-                      <div className="flex items-center justify-between gap-2 border-b border-divider px-3.5 py-2">
-                        <span className="text-[12px] font-medium text-text">{t("shell.systemPrompt")}</span>
-                        {/* 关闭按钮：此前只能“再点一次菜单项”才能关（用户反馈） */}
-                        <button
-                          type="button"
-                          onClick={() => setActiveTopPanel(null)}
-                          aria-label={t("common.close")}
-                          title={t("common.close")}
-                          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-control border-none bg-transparent text-text-muted transition-colors duration-150 hover:bg-bg-hover hover:text-text"
-                        >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                          </svg>
-                        </button>
-                      </div>
-                      {systemPrompt ? (
-                        <div className="max-h-[min(600px,75vh)] overflow-y-auto px-4 py-3 font-mono text-[14px] leading-[1.6] whitespace-pre-wrap break-words text-text-muted">
-                          {systemPrompt}
-                        </div>
-                      ) : systemPrompt === "" ? (
-                        <div className="px-4 py-2.5 text-[14px] italic text-text-muted">
-                          {t("shell.systemPromptEmpty")}
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[14px] italic text-text-muted">
-                          <span>{t("shell.systemPromptLoadHint")}</span>
-                          {selectedSession?.id && (
-                            <button
-                              type="button"
-                              onClick={() => void loadSystemPrompt()}
-                              disabled={loadingSystemPrompt}
-                              className="shrink-0 cursor-pointer rounded-control border border-border bg-chrome-button-bg px-2.5 py-1 text-[12px] not-italic text-text transition-colors duration-150 hover:bg-chrome-button-hover disabled:opacity-60"
-                            >
-                              {t("shell.systemPromptLoad")}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    <ForkSystemPromptPanel
+                      systemPrompt={systemPrompt}
+                      loading={loadingSystemPrompt}
+                      canLoad={!!selectedSession?.id}
+                      onLoad={() => void loadSystemPrompt()}
+                      onClose={() => setActiveTopPanel(null)}
+                    />
                   )}
                 </div>,
                 document.body,

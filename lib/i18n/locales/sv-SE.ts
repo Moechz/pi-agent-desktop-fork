@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * standard, laddar, spara, nätverk, anslutning, sökning, leverantör, API-nyckel,
  * tillägg, projekt, global, kö, meny, fönster, statusfält …).
  */
-export const svSE: Record<TranslationKey, string> = {
+export const svSE: Partial<Record<TranslationKey, string>> = {
   "language.label": "Språk",
   "language.system": "Följ systemet",
   "language.english": "English",

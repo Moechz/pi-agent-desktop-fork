@@ -89,6 +89,7 @@ export interface SidebarPreferences {
 export type ProjectSortMode = "name" | "recent" | "manual";
 
 export const defaultSidebarPreferences: SidebarPreferences = {
+  // FORK(P18)：资源管理器默认收起（上游默认 true）
   paths: [], expanded: {}, explorerOpen: false, sortMode: "name", projectOrder: [],
 };
 

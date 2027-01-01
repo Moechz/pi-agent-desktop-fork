@@ -7,7 +7,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * 搜尋 / 供應商 / 金鑰 / 擴充功能 / 專案 / 全域 / 佇列 / 選單 / 視窗 / 狀態列 …
  * 與 zh-CN 的差異不只是字形，用詞也一併本地化（例如 資源管理器 → 檔案總管）。
  */
-export const zhHK: Record<TranslationKey, string> = {
+export const zhHK: Partial<Record<TranslationKey, string>> = {
   "language.label": "語言",
   "language.system": "跟隨系統",
   "language.english": "English",

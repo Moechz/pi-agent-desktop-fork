@@ -27,25 +27,24 @@ test("every registered locale is recognized by normalizeLocale", () => {
   }
 });
 
-test("all dictionaries cover exactly the same keys as en", () => {
+test("locales may omit keys (fall back to en) but must not invent keys", () => {
   const expected = Object.keys(en).sort();
   for (const locale of SUPPORTED_LOCALES) {
     const actual = Object.keys(DICTIONARIES[locale]).sort();
-    const missing = expected.filter((key) => !actual.includes(key));
     const extra = actual.filter((key) => !expected.includes(key));
-    assert.deepEqual(missing, [], `${locale} 缺少键`);
-    assert.deepEqual(extra, [], `${locale} 多出键`);
+    assert.deepEqual(extra, [], `${locale} 多出 en 里没有的键`);
   }
 });
 
 test("all dictionaries keep the same {placeholders} as en", () => {
   const placeholders = (text: string) => (text.match(/\{(\w+)\}/g) ?? []).sort();
   for (const locale of SUPPORTED_LOCALES) {
-    for (const [key, value] of Object.entries(en)) {
-      const translated = DICTIONARIES[locale][key as keyof typeof en];
+    for (const [key, translated] of Object.entries(DICTIONARIES[locale])) {
+      const english = en[key as keyof typeof en];
+      if (english === undefined) continue;
       assert.deepEqual(
         placeholders(translated),
-        placeholders(value),
+        placeholders(english),
         `${locale} 的 ${key} 占位符与英文不一致`,
       );
     }

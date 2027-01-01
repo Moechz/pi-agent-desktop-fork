@@ -1,6 +1,16 @@
 # Task state
 
-快照日期：2026-12-30 ｜ 当前版本：`package.json 0.14.1-3`（桌面端） / `tos 0.14.1.9-43`（TOS 包）｜ 分支：`custom/main`
+快照日期：2026-12-30 ｜ 当前版本：`package.json 0.14.1-4`（桌面端） / `tos 0.14.1.9-43`（TOS 包）｜ 分支：`custom/main`
+
+## 🆕 2026-12-30：降低下次上游同步成本（0.14.1-4）
+
+| 项 | 内容 |
+|---|---|
+| i18n | locale 改 Partial + `translate()` 回退 en（缺 key 不再报错，19 个文件不用逐次补） |
+| 锚点校验 | `scripts/verify-fork-customizations.mjs` + 测试（19 项锚点 + 无裸 fetch + vendor type） |
+| 冲突预测 | `scripts/upstream-impact.mjs` |
+| 抽出 fork 代码 | `components/ForkSystemPromptPanel.tsx`、`hooks/useRunningSessionIds.ts`、`// FORK:` 标记 |
+| 手册 | `docs/UPSTREAM-SYNC.md` |
 
 ## 🆕 2026-12-30：字号再收为三档 12/14/18（0.14.1-3）
 

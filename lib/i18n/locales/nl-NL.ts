@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * standaard, laden, opslaan, netwerk, verbinding, zoeken, aanbieder, API-sleutel,
  * extensie, project, globaal, wachtrij, menu, venster, statusbalk …).
  */
-export const nlNL: Record<TranslationKey, string> = {
+export const nlNL: Partial<Record<TranslationKey, string>> = {
   "language.label": "Taal",
   "language.system": "Systeeminstelling volgen",
   "language.english": "English",

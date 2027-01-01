@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * mặc định, đang tải, lưu, mạng, kết nối, tìm kiếm, nhà cung cấp, khóa API,
  * tiện ích mở rộng, dự án, toàn cục, hàng đợi, trình đơn, cửa sổ, thanh trạng thái …).
  */
-export const viVN: Record<TranslationKey, string> = {
+export const viVN: Partial<Record<TranslationKey, string>> = {
   "language.label": "Ngôn ngữ",
   "language.system": "Theo hệ thống",
   "language.english": "English",

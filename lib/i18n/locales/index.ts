@@ -29,7 +29,8 @@ import { frFR } from "./fr-FR.ts";
  *   1. 在 `lib/i18n/locales/<tag>.ts` 新增字典（`Record<TranslationKey, string>` 强制键齐全）
  *   2. 在此文件的 DICTIONARIES 注册
  *   3. 在 LOCALE_ENDONYMS 填该语言**自身的写法**（endonym，不随界面语言变化）
- * 另外 `lib/i18n/index.test.ts` 会自动校验：键集合与 en 完全一致、占位符 {x} 一致。
+ * 另外 `lib/i18n/index.test.ts` 会自动校验：不允许多出 en 没有的键、占位符 {x} 一致；
+ * **允许缺少键**（`translate()` 逐 key 回退 en）——上游新增 key 无需改 19 个语种文件。
  */
 export const DICTIONARIES = {
   en,
@@ -53,7 +54,7 @@ export const DICTIONARIES = {
   "vi-VN": viVN,
   "th-TH": thTH,
   "nb-NO": nbNO,
-} as const satisfies Record<string, Record<TranslationKey, string>>;
+} as const satisfies Record<string, Partial<Record<TranslationKey, string>>>;
 
 export type Locale = keyof typeof DICTIONARIES;
 

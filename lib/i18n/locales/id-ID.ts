@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * folder, bawaan, memuat, menyimpan, jaringan, koneksi, pencarian, penyedia,
  * kunci API, ekstensi, proyek, global, antrean, menu, jendela, bilah status …).
  */
-export const idID: Record<TranslationKey, string> = {
+export const idID: Partial<Record<TranslationKey, string>> = {
   "language.label": "Bahasa",
   "language.system": "Ikuti sistem",
   "language.english": "English",

@@ -7,7 +7,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * fornecedor, chave de API, extensão, projeto, global, fila, menu, janela,
  * barra de estado …).
  */
-export const ptPT: Record<TranslationKey, string> = {
+export const ptPT: Partial<Record<TranslationKey, string>> = {
   "language.label": "Idioma",
   "language.system": "Seguir o sistema",
   "language.english": "English",

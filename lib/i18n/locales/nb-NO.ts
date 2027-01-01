@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * laster, lagre, nettverk, tilkobling, søk, leverandør, API-nøkkel, utvidelse,
  * prosjekt, global, kø, meny, vindu, statuslinje …).
  */
-export const nbNO: Record<TranslationKey, string> = {
+export const nbNO: Partial<Record<TranslationKey, string>> = {
   "language.label": "Språk",
   "language.system": "Følg systemet",
   "language.english": "English",

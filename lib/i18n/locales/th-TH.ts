@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * ค่าเริ่มต้น, กำลังโหลด, บันทึก, เครือข่าย, การเชื่อมต่อ, ค้นหา, ผู้ให้บริการ,
  * คีย์ API, ส่วนขยาย, โปรเจกต์, ส่วนกลาง, คิว, เมนู, หน้าต่าง, แถบสถานะ …)
  */
-export const thTH: Record<TranslationKey, string> = {
+export const thTH: Partial<Record<TranslationKey, string>> = {
   "language.label": "ภาษา",
   "language.system": "ตามระบบ",
   "language.english": "English",

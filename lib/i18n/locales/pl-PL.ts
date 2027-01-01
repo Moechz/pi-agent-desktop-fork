@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * folder, domyślny, wczytywanie, zapisz, sieć, połączenie, wyszukiwanie, dostawca,
  * klucz API, rozszerzenie, projekt, globalny, kolejka, menu, okno, pasek stanu …).
  */
-export const plPL: Record<TranslationKey, string> = {
+export const plPL: Partial<Record<TranslationKey, string>> = {
   "language.label": "Język",
   "language.system": "Zgodnie z systemem",
   "language.english": "English",

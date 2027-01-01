@@ -9,6 +9,17 @@
 
 # Changelog
 
+## 2026-12-30 — 降低上游同步成本：i18n 回退 / 定制锚点校验 / 抽出 fork 代码 / 同步手册（0.14.1-4）
+
+| 类别 | 内容 |
+|---|---|
+| i18n | 19 个 locale 改 `Partial<Record<TranslationKey,string>>`；`translate()` 逐 key 回退 en；测试改为「不允许多出 key、允许缺省」。以后上游新增 key 只改 `dictionaries.ts`，不再补 19 个文件（本次省 2470 行） |
+| 定制锚点 | 新增 `scripts/verify-fork-customizations.mjs`（19 条锚点 + `withBasePath` 扫描 + vendor type 检查）与 `lib/fork-customizations.test.mjs`（进 `npm test`）；合上游后一跑即知丢了什么 |
+| 冲突预测 | 新增 `scripts/upstream-impact.mjs`：打印「上游改 ∩ 我们改」的潜在冲突文件 |
+| 代码抽出 | 系统提示词面板 → `components/ForkSystemPromptPanel.tsx`（AppShell 只剩接线）；运行绿点轮询 → `hooks/useRunningSessionIds.ts`（SessionSidebar 只剩一行 hook）；关键定制加 `// FORK:` 注释 |
+| 文档 | 新增 `docs/UPSTREAM-SYNC.md`（syncing playbook：流程 / 顺序 / 已知坑） |
+| 验证 | tsc 0 错；全量 892 例：884 绿 / 5 红（既有 git 2.34 worktree env）/ 3 skipped |
+
 ## 2026-12-30 — 字号再收为三档 12/14/18（0.14.1-3）
 
 | 类别 | 内容 |

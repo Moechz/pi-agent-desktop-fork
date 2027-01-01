@@ -5,7 +5,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * 표기는 일반적인 한국어 UI 관례를 따른다(세션/사이드바/폴더/기본/불러오기/저장/
  * 네트워크/연결/검색/공급자/API 키/확장 기능/프로젝트/전역/대기열/메뉴/창/상태 표시줄 …).
  */
-export const koKR: Record<TranslationKey, string> = {
+export const koKR: Partial<Record<TranslationKey, string>> = {
   "language.label": "언어",
   "language.system": "시스템 설정 따르기",
   "language.english": "English",

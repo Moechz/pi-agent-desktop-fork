@@ -7,7 +7,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * API-Schlüssel, Erweiterung, Projekt, global, Warteschlange, Menü, Fenster,
  * Statusleiste …).
  */
-export const deDE: Record<TranslationKey, string> = {
+export const deDE: Partial<Record<TranslationKey, string>> = {
   "language.label": "Sprache",
   "language.system": "Systemeinstellung folgen",
   "language.english": "English",

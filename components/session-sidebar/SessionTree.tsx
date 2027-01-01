@@ -54,6 +54,7 @@ function SessionItem({
   const session = node.session;
   const isSelected = session.id === selectedSessionId;
   const { locale, t } = useI18n();
+  // FORK: 重命名输入框的 IME 回车守卫（中文组合态 Enter 不提交）
   const { isImeKey } = useImeGuard();
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState("");
@@ -144,6 +145,7 @@ function SessionItem({
           {node.children.length > 0 ? <button className="sidebar-fork-toggle" onClick={onToggleCollapse} aria-expanded={!collapsed} aria-label={t(collapsed ? "sidebar.expandForks" : "sidebar.collapseForks")} title={t(collapsed ? "sidebar.expandForks" : "sidebar.collapseForks")}><SidebarIcon name="chevron" size={10} style={{ transform: collapsed ? undefined : "rotate(90deg)" }} /></button> : <span className="sidebar-fork-spacer" />}
           <button ref={selectRef} className="sidebar-session-select" aria-current={isSelected ? "page" : undefined} onClick={() => onSelectSession(session)} disabled={deleting} title={title + "\n" + formatRelativeTime(session.modified, locale) + " · " + t("common.messages", { count: session.messageCount })}>
             {depth > 0 && <SidebarIcon name="branch" size={11} className="sidebar-fork-icon" />}
+            {/* FORK(P15): 运行中绿点 */}
             {isRunning && (
               <span title={t("sidebar.running")} aria-label={t("sidebar.running")} style={{ width: 8, height: 8, borderRadius: 9999, background: "#22e06b", flexShrink: 0 }} />
             )}

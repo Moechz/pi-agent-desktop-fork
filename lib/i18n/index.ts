@@ -89,8 +89,10 @@ export function translate(
   key: TranslationKey,
   values?: TranslationValues,
 ): string {
-  const dictionary: Record<TranslationKey, string> = DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];
-  return interpolate(dictionary[key] ?? DICTIONARIES[DEFAULT_LOCALE][key], values);
+  // 词条可缺省（`Partial<Record<TranslationKey, string>>`）：逐 key 回退到 en，再不行原样返回 key。
+  // 这样上游 pi 新增词条只需跟上游 dictionaries.ts，不必逐个不足 19 个语种文件。
+  const dictionary = DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];
+  return interpolate(dictionary[key] ?? DICTIONARIES[DEFAULT_LOCALE][key] ?? key, values);
 }
 
 /**

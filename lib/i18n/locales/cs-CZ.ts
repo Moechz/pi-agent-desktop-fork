@@ -6,7 +6,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * výchozí, načítání, uložit, síť, připojení, hledání, poskytovatel, klíč API,
  * rozšíření, projekt, globální, fronta, menu, okno, stavový řádek …).
  */
-export const csCZ: Record<TranslationKey, string> = {
+export const csCZ: Partial<Record<TranslationKey, string>> = {
   "language.label": "Jazyk",
   "language.system": "Podle systému",
   "language.english": "English",

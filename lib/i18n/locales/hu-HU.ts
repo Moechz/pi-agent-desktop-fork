@@ -7,7 +7,7 @@ import type { TranslationKey } from "../dictionaries.ts";
  * szolgáltató, API-kulcs, bővítmény, projekt, globális, sor, menü, ablak,
  * állapotsáv …).
  */
-export const huHU: Record<TranslationKey, string> = {
+export const huHU: Partial<Record<TranslationKey, string>> = {
   "language.label": "Nyelv",
   "language.system": "Rendszer beállítása szerint",
   "language.english": "English",
