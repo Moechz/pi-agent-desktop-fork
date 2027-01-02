@@ -602,6 +602,13 @@ assert "control 模板版本占位符" grep -q '^Version: @@VERSION@@' "$TOS_DIR
 n=$(grep -cE '(^|[[:space:]])(/usr/bin/)?install[[:space:]]+-[mgo]' "$TOS_DIR/assets/postinst" "$TOS_DIR/assets/preinst" "$TOS_DIR/assets/prerm" "$TOS_DIR/assets/postrm" 2>/dev/null | awk -F: '{s+=$2} END{print s+0}' || true)
 assert_ok "维护脚本不使用 install（TOS 自带 install 会遮蔽 coreutils → 用 putfile: cp+chown+chmod）" "$([ "$n" = "0" ] && echo 1 || echo 0)"
 
+# postinst 必须清理 Next 运行时页面缓存（route-cache 跨升级残留会继续吐旧 HTML/旧 CSS）
+if grep -q "route-cache" "$TOS_DIR/assets/postinst"; then
+  assert_ok "postinst 清理 standalone/.next/server/route-cache（防升级后仍吐旧 HTML）" 1
+else
+  assert_ok "postinst 清理 standalone/.next/server/route-cache（防升级后仍吐旧 HTML）" 0
+fi
+
 # systemd 单元必须声明 SuccessExitStatus（应用的 SIGTERM 处理器以 143 退出；缺它时
 # 每次 stop 都被 systemd 记为 failed → 应用中心弹 Enable failed，真机 .56 实测）
 if grep -qE '^SuccessExitStatus=.*143' "$TOS_DIR/assets/init.d/$APP_ID.service"; then

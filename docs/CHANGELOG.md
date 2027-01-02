@@ -9,6 +9,16 @@
 
 # Changelog
 
+## 2027-01-02 — TOS 0.14.1.9-48：修「侧边栏字号还是 12px」—— 清 Next 运行时 route-cache
+
+| 类别 | 内容 |
+|---|---|
+| 现象 | -46/-47 里 CSS 已是 14px（解包校验过），但网页里侧栏还是 12px |
+| 根因 | Next 的运行时页面缓存 `standalone/.next/server/route-cache/.../index.html`（13:32 生成，属旧构建）**不在 dpkg 文件清单里**，升级后残留 → 服务器继续吐旧 HTML（引用旧 CSS chunk `3m7-oa8i5ki7p.css`），浏览器缓存里的旧 CSS 继续按 12px 渲染 |
+| 修法 | `postinst` 第 6b 步：`rm -rf $APP_DIR/standalone/.next/{server/route-cache,cache}`；`build.sh` verify 加断言 |
+| 验证 | .56：清掉后 `/piagentfortos` 返回的 HTML 引用 `34iobtmds49ci.css`（14px）；装 -48 后升级路径自动清理，实测文件已清、CSS=14px、health 200 |
+| 版本 | `0.14.1.9-47` → **`0.14.1.9-48`** |
+
 ## 2027-01-02 — TOS 0.14.1.9-47：修应用中心手动安装后弹「Enable failed」
 
 | 类别 | 内容 |

@@ -146,6 +146,12 @@ case "$1" in
       echo "提示: 本机在 NoNewPrivileges 下 exec 异常，已自动降级 NNP 以保证服务可启动。" >&2
     fi
 
+    # 6b. 清掉 Next 的运行时页面缓存（route-cache）：运行时生成、不在 dpkg 文件清单里，
+    #     跨升级会残留 → 继续吐旧 HTML（引用旧 CSS chunk，已被新包删掉/改名），
+    #     表现为「前端改了但界面没变」（真机 .56 实测：-46 侧栏字号已是 14px，
+    #     但 route-cache 里仍是旧 12px HTML，浏览器缓存的旧 CSS 继续生效）。
+    rm -rf "$APP_DIR/standalone/.next/server/route-cache" "$APP_DIR/standalone/.next/cache" 2>/dev/null || true
+
     # 7. 系统层注册：单元以 dpkg 实体文件落 /etc/systemd/system（不依赖平台拷贝），
     #    init.d/ 只放这一个主服务单元（多单元会卡死 TOS 应用中心安装流程，坑 11）。
     putfile 0644 "$APP_DIR/init.d/$APP_ID.service" /etc/systemd/system/$APP_ID.service
