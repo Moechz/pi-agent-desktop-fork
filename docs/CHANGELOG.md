@@ -9,6 +9,17 @@
 
 # Changelog
 
+## 2027-01-02 — TOS 0.14.1.9-46：重建 `.next` 产物（修「侧边栏字号看着比 Models/Skills/Settings 小」）
+
+| 类别 | 内容 |
+|---|---|
+| 现象 | 侧边栏的「Start a conversation」等文字看起来比底部 Models/Skills/Settings 小 |
+| 根因 | 源码（906f616，0.14.1-5）已把 `.sidebar-empty-project` 等抬到 14px，但 **`.next` 构建产物里 CSS 仍是旧的 12px**（chunks 里的 `3m7-oa8i5ki7p.css`）；底部按钮走 Tailwind `text-[14px]` = 14px → 视觉上差 2px。即源码改了没重新 next build |
+| 修法 | 重建 standalone（`next build` 必须 `env -u NODE_ENV`，否则 `/_global-error` prerender 挂 `useContext null`）→ patch-model-catalog / ensure-standalone-*-runtimes / dereference-symlinks / `smoke-standalone-server`（**smoke 要带 `TOS_BASE_PATH=/piagentfortos`**，否则 health 探测 30s 超时）→ 重打 deb |
+| 校验 | 解包 -46 的 deb 实测：`.sidebar-empty-project{…font-size:14px}`、`.sidebar-project-name{…14px}`；`.sidebar-session-time`/.sidebar-project-count 仍 12px（仅存的两处，列宽所限） |
+| 版本 | `0.14.1.9-45` → **`0.14.1.9-46`** |
+| 验证 | .56 上 dpkg -i 45→46 升级成功；active · health 200 · 已安装目录 CSS 实测 14px |
+
 ## 2027-01-01 — TOS 0.14.1.9-45：postinst 改用 cp+chown+chmod（不依赖 install 绝对路径）+ 构建缓存
 
 | 类别 | 内容 |
