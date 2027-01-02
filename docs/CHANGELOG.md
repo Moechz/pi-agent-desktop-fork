@@ -9,6 +9,16 @@
 
 # Changelog
 
+## 2027-01-02 — TOS 0.14.1.9-47：修应用中心手动安装后弹「Enable failed」
+
+| 类别 | 内容 |
+|---|---|
+| 现象 | 应用中心「手动安装」deb 后，安装/启用其实都成功（action log 有 `app_install_successfully` + `app_enable_success`），但界面弹「Enable failed / Pi Agent for TOS failed to enable!」 |
+| 根因 | 我们自己的 `lib/rpc-manager.ts` 对 SIGTERM/SIGINT 按惯例 `process.exit(143/130)` → systemd 把每次 stop 记成 `Result=exit-code` / `ActiveState=failed`；TOS 应用中心通过 websocket 监听 systemd `active_state`，见到 `failed` 就弹 `app_enable_error`（前端 app.*.js 里 `v({active_state...})` 分支） |
+| 修法 | systemd 单元加 `SuccessExitStatus=143 130`（`tos/assets/init.d/piagentfortos.service`）；`tos/build.sh` verify 加断言 |
+| 验证 | .56 实测：`systemctl stop` 后 `ActiveState=inactive` · `Result=success`（不再 failed）；`start` 后 active/running；health 200 |
+| 版本 | `0.14.1.9-46` → **`0.14.1.9-47`** |
+
 ## 2027-01-02 — TOS 0.14.1.9-46：重建 `.next` 产物（修「侧边栏字号看着比 Models/Skills/Settings 小」）
 
 | 类别 | 内容 |

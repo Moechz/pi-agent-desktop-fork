@@ -31,6 +31,10 @@ EnvironmentFile=-/usr/local/piagentfortos/piagentfortos.env
 ExecStart=/usr/local/piagentfortos/bin/node /usr/local/piagentfortos/standalone/server.js
 TimeoutStartSec=30
 TimeoutStopSec=10
+# 应用的 SIGTERM/SIGINT 处理器按惯例以 128+signal 退出（143/130，见 lib/rpc-manager.ts）——
+# 不声明成功码时 systemd 会把每次 stop 记成 Result=exit-code / ActiveState=failed，
+# 应用中心监听到 failed 就弹「Enable failed / app_enable_error」（真机 .56 实测）。
+SuccessExitStatus=143 130
 
 # 注意：按 TOS 规范不配置 Restart/RestartSec —— 生命周期由应用中心统一管理（S05）。
 
